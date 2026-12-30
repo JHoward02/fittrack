@@ -1,0 +1,8 @@
+Item,Sale,Agreed,Cost/Split,Aged Price,Discounts,Paid,Sold,Amount,Check#
+Ceramic blue vase - 00002,99,28,85%,28,,12/26/2026,12/12/2026,23.80,204
+Vintage serving tray - 00003,99,20,85%,20,,12/26/2026,12/12/2026,17.00,204
+Rent adjustment,,,,,,12/26/2026,-10.00,,204
+Total for payout,,,,,,12/26/2026,,30.80,204
+Framed landscape - 00006,101,55,85%,55,Sale: 5.00,12/30/2026,12/28/2026,42.50,205
+Total for payout,,,,,,12/30/2026,,42.50,205
+Total Paid:,73.30,,,,,,,,

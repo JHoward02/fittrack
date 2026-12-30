@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.boothledger.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.boothledger.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 4
+        versionName '0.4.0'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug { buildConfigField 'boolean', 'DEVELOPMENT_CONNECTOR', 'true' }
+        release {
+            buildConfigField 'boolean', 'DEVELOPMENT_CONNECTOR', 'false'
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

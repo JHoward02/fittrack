@@ -1,0 +1,9 @@
+Product ID,SKU,Name,Category,Collections,Brand,Split / Cost,Agreed Price,Aged Price,Tax Rate,Short description,Online Description,Consignor,Department,In stock,Quantity,Inventory,Consignor %
+0001,00001,"Brass table lamp",Lighting,,,,45,45,,,,Demo,,06/01/2026,1,In Stock,85%
+0002,00002,"Ceramic blue vase",Decor,,,,28,28,,,,Demo,,10/10/2026,1,Sold,85%
+0003,00003,"Vintage serving tray",Kitchen,,,,20,20,,,,Demo,,07/15/2026,1,Sold,85%
+0004,00004,"Oak side table",Furniture,,,,95,85,,,,Demo,,05/10/2026,1,In Stock,85%
+0005,00005,"Glass paperweight",Decor,,,,18,18,,,,Demo,,12/03/2026,3,In Stock,85%
+0006,00006,"Framed landscape",Art,,,,55,55,,,,Demo,,11/12/2026,1,Sold,85%
+0007,00007,"Vintage tea tin",Kitchen,,,,15,15,,,,Demo,,12/01/2026,1,Sold,85%
+0008,00008,"Stoneware bowl",Kitchen,,,,32,32,,,,Demo,,11/05/2026,2,In Stock,85%
