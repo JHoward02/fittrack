@@ -11,7 +11,10 @@ android {
     }
     buildFeatures { buildConfig true }
     buildTypes {
-        debug { buildConfigField 'boolean', 'DEVELOPMENT_CONNECTOR', 'true' }
+        debug {
+            versionNameSuffix '-dev'
+            buildConfigField 'boolean', 'DEVELOPMENT_CONNECTOR', 'true'
+        }
         release {
             buildConfigField 'boolean', 'DEVELOPMENT_CONNECTOR', 'false'
             minifyEnabled false
