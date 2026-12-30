@@ -11,17 +11,28 @@ const sample={...fresh(),booth:'Sample booth',snap:E.normalize({...DEMO,asOf:'20
 const bridge=typeof window!=='undefined'?window.boothConnector:null;
 let liveEnabled=false,liveCanEnable=false,liveBusy=false,liveError='',liveDraft={mall:'',booth:'',username:''};
 async function initConnector(){if(!bridge)return;try{let status=await bridge.status();liveEnabled=!!status.enabled;liveCanEnable=!!status.canEnable&&typeof bridge.enable==='function';}catch{liveEnabled=false;liveCanEnable=false;}if(view==='Data sources')render();}
+function mallCode(value){
+ const input=String(value??'').trim().toLowerCase(),suffix='.ricoconsign.com';
+ const clean=/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+ if(clean.test(input))return input;
+ const host=input.replace(/^https:\/\//,'').replace(/\/(?:login\/?)?$/,'');
+ const slug=host.endsWith(suffix)?host.slice(0,-suffix.length):'';
+ if(clean.test(slug))return slug;
+ throw Error('Enter your mall code or its HTTPS Ricochet login address.');
+}
 function livePanel(){
  if(!liveEnabled&&!liveCanEnable)return '<section class="panel"><h2>Ricochet Go connection</h2><p class="sub">Direct connection is unavailable in this version. Upload your Ricochet CSV exports below.</p></section>';
- return '<section class="panel"><h2>Ricochet Go connection</h2><p class="sub">Sign in to your vendor account and import Inventory, pending payouts and full payout history. Your password is used for this sync only and is not saved.</p><form id="live-form"><div class="fieldrow"><div><label for="live-mall">Mall subdomain</label><input id="live-mall" required maxlength="63" placeholder="yourmall" value="'+esc(liveDraft.mall||real.mall||'')+'"><div class="small">The part before .ricoconsign.com</div></div><div><label for="live-booth">Booth name</label><input id="live-booth" required maxlength="80" value="'+esc(liveDraft.booth||real.booth)+'"></div></div><div class="fieldrow"><div><label for="live-user">Ricochet username or email</label><input id="live-user" required maxlength="254" autocomplete="username" value="'+esc(liveDraft.username)+'"></div><div><label for="live-password">Ricochet password</label><input id="live-password" type="password" required maxlength="1024" autocomplete="current-password"></div></div><button class="btn primary" type="submit"'+(liveBusy?' disabled':'')+'>'+(liveBusy?'Syncing…':'Sign in & sync')+'</button><div id="live-msg" role="status" class="'+(liveError?'error':'')+'">'+esc(liveError)+'</div></form><p class="metric-bottom">Read-only import. Re-enter your credentials to sync again. No background service or remote storage.</p></section>';
+ return '<section class="panel"><h2>Ricochet Go connection</h2><p class="sub">Sign in to your vendor account and import Inventory, pending payouts and full payout history. Your password is used for this sync only and is not saved.</p><form id="live-form"><div class="fieldrow"><div><label for="live-mall">Mall code or portal address</label><input id="live-mall" required maxlength="128" placeholder="yourmall" value="'+esc(liveDraft.mall||real.mall||'')+'"><div class="small">Your mall code, or its .ricoconsign.com login address</div></div><div><label for="live-booth">Booth name</label><input id="live-booth" required maxlength="80" value="'+esc(liveDraft.booth||real.booth)+'"></div></div><div class="fieldrow"><div><label for="live-user">Ricochet username or email</label><input id="live-user" required maxlength="254" autocomplete="username" value="'+esc(liveDraft.username)+'"></div><div><label for="live-password">Ricochet password</label><input id="live-password" type="password" required maxlength="1024" autocomplete="current-password"></div></div><button class="btn primary" type="submit"'+(liveBusy?' disabled':'')+'>'+(liveBusy?'Syncing…':'Sign in & sync')+'</button><div id="live-msg" role="status" class="'+(liveError?'error':'')+'">'+esc(liveError)+'</div></form><p class="metric-bottom">Read-only import. Re-enter your credentials to sync again. No background service or remote storage.</p></section>';
 }
 async function liveSync(form){
  if((!liveEnabled&&!liveCanEnable)||liveBusy)return;
  const message=$('#live-msg'),button=form.querySelector('[type=submit]'),passwordField=$('#live-password');
- const booth=$('#live-booth').value.trim(),mall=$('#live-mall').value.trim().toLowerCase(),username=$('#live-user').value.trim();
+ const booth=$('#live-booth').value.trim(),mallInput=$('#live-mall').value.trim(),username=$('#live-user').value.trim();
+ let mall=mallInput;
  let credentials={mall,username,password:passwordField.value},enabledForSync=false;liveDraft={mall,booth,username};
  passwordField.value='';liveBusy=true;button.disabled=true;button.textContent='Syncing…';liveError='';message.textContent='Signing in and downloading all three exports…';
  try{
+  mall=mallCode(mallInput);credentials.mall=mall;liveDraft.mall=mall;
   if(!booth||!username||!credentials.password||!mall)throw Error('Enter all connection fields.');
   if(real.snap&&booth!==real.booth)throw Error('This app stores one booth only. Clear local data before switching booths.');
   if(real.snap&&!real.accountKey&&!confirm('Link the imported booth to this Ricochet account? Confirm this is the same booth before retaining recorded costs.'))throw Error('Sync canceled.');

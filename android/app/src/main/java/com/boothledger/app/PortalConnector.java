@@ -2,7 +2,7 @@ package com.boothledger.app;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.net.Uri;
+import android.graphics.Bitmap;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -61,13 +61,19 @@ final class PortalConnector {
             script=new String(out.toByteArray(),StandardCharsets.UTF_8);
         }
     }
-    boolean allowed(String address) {
-        try {
-            URI u=new URI(address), expected=new URI(origin);
-            return "https".equalsIgnoreCase(u.getScheme()) && expected.getHost().equalsIgnoreCase(u.getHost()) &&
-                (u.getPort()==-1 || u.getPort()==443) && u.getUserInfo()==null;
-        } catch(Exception ex) { return false; }
+    boolean allowed(String address) { return PortalAddress.allowed(origin,address); }
+    private String phase() {
+        if(stage==0)return "opening or submitting sign-in";
+        if(stage==1)return "waiting for vendor Inventory after sign-in";
+        if(stage<=4)return "exporting Inventory";
+        if(stage<=7)return "exporting pending payouts";
+        return "exporting payout history";
     }
+    private String redirectMessage(String address) {
+        return "Portal navigation stopped while "+phase()+". Expected "+PortalAddress.display(origin)
+            +"; destination "+PortalAddress.display(address)+". No cross-site navigation permitted.";
+    }
+    private void stopRedirect(String address) { fail(redirectMessage(address)); }
     private static JSONObject obj(String key, Object value) {
         JSONObject o=new JSONObject(); try{o.put(key,value);}catch(Exception ignored){} return o;
     }
@@ -97,14 +103,23 @@ final class PortalConnector {
             CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
             web.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                    if("about:blank".equals(r.getUrl().toString()))return false;
                     if(!allowed(r.getUrl().toString())) {
-                        if(r.isForMainFrame())main.post(()->fail("The portal redirected outside the selected mall."));
+                        if(r.isForMainFrame())main.post(()->stopRedirect(r.getUrl().toString()));
                         return true;
                     }
                     return false;
                 }
                 @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                    return allowed(r.getUrl().toString())?null:blocked();
+                    String address=r.getUrl().toString();
+                    if("about:blank".equals(address)||allowed(address))return null;
+                    if(r.isForMainFrame())main.post(()->stopRedirect(address));
+                    return blocked();
+                }
+                @Override public void onPageStarted(WebView v,String address,Bitmap favicon) {
+                    if(!"about:blank".equals(address)&&!allowed(address)){
+                        v.stopLoading();stopRedirect(address);
+                    }
                 }
                 @Override public void onReceivedSslError(WebView v, android.webkit.SslErrorHandler handler, android.net.http.SslError error) {
                     handler.cancel();fail("The selected portal could not establish a secure connection.");
@@ -125,8 +140,8 @@ final class PortalConnector {
         if(finished||web==null)return;
         String page=web.getUrl();
         if(page==null || "about:blank".equals(page)) {callback.complete(obj("state","wait"));return;}
-        if(!allowed(page)){fail("The portal redirected outside the selected mall.");return;}
-        String code="(function(){if(location.origin!=="+q(origin)+")return JSON.stringify({state:'wrongOrigin'});"
+        if(!allowed(page)){stopRedirect(page);return;}
+        String code="(function(){if(location.origin!=="+q(origin)+")return JSON.stringify({state:'wrongOrigin',origin:location.origin});"
             +"if(!window.__boothPortal){"+script+"}return JSON.stringify("+action+");})()";
         evaluating=true;
         web.evaluateJavascript(code,raw->{
@@ -136,7 +151,7 @@ final class PortalConnector {
                 Object outer=new JSONTokener(raw==null?"null":raw).nextValue();
                 value=outer instanceof String?new JSONObject((String)outer):obj("state","wait");
             }catch(Exception ex){value=obj("state","wait");}
-            if("wrongOrigin".equals(value.optString("state"))){fail("The portal redirected outside the selected mall.");return;}
+            if("wrongOrigin".equals(value.optString("state"))){stopRedirect(value.optString("origin"));return;}
             callback.complete(value);
         });
     }
@@ -168,7 +183,8 @@ final class PortalConnector {
             case 0:
                 eval("window.__boothPortal.login("+q(user)+","+q(password)+")",value->{
                     String state=value.optString("state");
-                    if("ok".equals(state)||"already".equals(state)){user="";password="";next();}
+                    if("unsafeForm".equals(state)){fail("Sign-in stopped because the form destination is not the selected mall: "+PortalAddress.display(value.optString("origin"))+".");}
+                    else if("ok".equals(state)||"already".equals(state)){user="";password="";next();}
                     else schedule();
                 });break;
             case 1: click("Inventory");break;

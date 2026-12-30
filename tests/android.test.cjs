@@ -5,8 +5,10 @@ function mockElement(name='',attrs={}) {
  return {innerText:name,textContent:name,children:[],disabled:false,value:'',clicked:0,
   getAttribute:k=>attrs[k]||null,getBoundingClientRect:()=>({width:20,height:20}),click(){this.clicked++;},dispatchEvent(){}};
 }
-function portal({ambiguous=false}={}){
+function portal({ambiguous=false,action=null,formAction=null}={}){
  const user=mockElement(),pass=mockElement(),login=mockElement('Sign in'),inv=mockElement('Inventory'),more=mockElement('More'),exp=mockElement('Export'),payout=mockElement('Payout'),history=mockElement('Payout History');
+ if(action!==null){user.form=pass.form=login.form={action};}
+ if(formAction!==null)login.getAttribute=k=>k==='formaction'?formAction:null;
  let buttons=[login],capturer;
  const mockDocument={
   querySelectorAll(selector){
@@ -28,6 +30,14 @@ test('Android portal script uses visible login, then the three normal menu expor
  const p=portal();assert.equal(p.api.login('dummy','secret').state,'ok');assert.equal(p.user.value,'dummy');assert.equal(p.pass.value,'secret');assert.equal(p.login.clicked,1);
  for(const name of ['Inventory','More','Export','Payout','Export','Payout History','Export'])assert.equal(p.api.click(name).state,'ok');
  assert.equal(p.exp.clicked,3);assert.equal(p.history.clicked,1);
+});
+test('Android sign-in rejects off-origin actions before entering a password',()=>{
+ const p=portal({action:'https://unrelated.invalid/login?token=secret'});
+ const result=p.api.login('dummy','secret');assert.equal(result.state,'unsafeForm');assert.equal(result.origin,'https://unrelated.invalid');assert.equal(p.pass.value,'');assert.equal(p.login.clicked,0);
+ const override=portal({action:'https://examplemall.ricoconsign.com/login',formAction:'https://elsewhere.invalid/auth'});
+ assert.equal(override.api.login('dummy','secret').state,'unsafeForm');assert.equal(override.pass.value,'');
+ const good=portal({action:'https://examplemall.ricoconsign.com/login'});
+ assert.equal(good.api.login('dummy','secret').state,'ok');assert.equal(good.pass.value,'secret');
 });
 test('Ambiguous controls fail closed instead of choosing the first account or page',()=>{
  const p=portal({ambiguous:true});p.api.login('dummy','secret');assert.equal(p.api.click('Inventory').state,'wait');assert.equal(p.inv.clicked,0);

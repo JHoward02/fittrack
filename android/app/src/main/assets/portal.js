@@ -49,6 +49,15 @@
       const pass = labelInput(/^password$/i) || findInput(['input[type="password"]']);
       const button = control('Log in') || control('Login') || control('Sign in') || only(document.querySelectorAll('button[type="submit"],input[type="submit"]'));
       if (!user || !pass || !button) return {state:'wait'};
+      const form = pass.form || user.form;
+      if (user.form && pass.form && user.form !== pass.form) return {state:'wait'};
+      if (form) {
+        try {
+          const url = new URL(button.getAttribute('formaction') || form.action, location.origin);
+          if (url.origin !== location.origin || url.username || url.password) return {state:'unsafeForm',origin:url.origin};
+          if (button.form && button.form !== form) return {state:'wait'};
+        } catch { return {state:'unsafeForm',origin:''}; }
+      }
       setInput(user,username); setInput(pass,password); button.click(); return {state:'ok'};
     },
     click(name) {

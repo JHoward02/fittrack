@@ -8,6 +8,7 @@ on:
       - 'src/**'
       - 'fixtures/**'
       - 'build.cjs'
+      - 'tests/**'
       - '.github/workflows/android-debug.yml'
 permissions:
   contents: read
@@ -37,6 +38,11 @@ jobs:
           gradle-version: '8.9'
       - run: node build.cjs
       - run: npm test
+      - name: Test native origin and diagnostic policy
+        run: |
+          mkdir -p /tmp/booth-origin-tests
+          javac -d /tmp/booth-origin-tests android/app/src/main/java/com/boothledger/app/PortalAddress.java tests/PortalAddressTest.java
+          java -cp /tmp/booth-origin-tests com.boothledger.app.PortalAddressTest
       - run: gradle -p android :app:assembleDebug
       - name: Verify APK signature
         run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk'
@@ -44,6 +50,6 @@ jobs:
         run: sha256sum android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Booth-Ledger-Android-v0.5-debug
+          name: Booth-Ledger-Android-v0.6-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
