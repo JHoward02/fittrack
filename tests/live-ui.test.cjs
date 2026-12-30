@@ -10,7 +10,7 @@ for(const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInCont
 const go=page=>handlers.click({target:{closest:()=>({dataset:{go:page}})}});
 const input=value=>({value});
 async function sync(){
- go('Data sources');assert.match(main.innerHTML,/Sign in & sync/);
+ go('Data sources');assert.match(main.innerHTML,/Sign in & sync/);assert.doesNotMatch(main.innerHTML,/Connect test account|Test Ricochet|development connection/);
  let pw=input('dummy-password'),btn={disabled:false},msg={textContent:''};
  Object.assign(selectorMap,{'#live-msg':msg,'#live-booth':input('Example booth'),'#live-mall':input('examplemall'),'#live-user':input('dummy-name'),'#live-password':pw});
  await handlers.submit({preventDefault(){},target:{id:'live-form',querySelector:()=>btn}});

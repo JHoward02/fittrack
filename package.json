@@ -1,13 +1,13 @@
 {
   "name": "booth-ledger",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
     "build": "node build.cjs",
     "start": "electron .",
     "start:live": "electron . --enable-live",
-    "test": "node --test tests/engine.test.cjs tests/connector.test.cjs tests/android.test.cjs && node tests/ui.test.cjs && node tests/live-ui.test.cjs"
+    "test": "node --test tests/engine.test.cjs tests/connector.test.cjs tests/android.test.cjs && node tests/ui.test.cjs && node tests/live-ui.test.cjs && node tests/android-ui.test.cjs"
   },
   "dependencies": {
     "playwright": "^1.51.0"

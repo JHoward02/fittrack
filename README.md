@@ -1,10 +1,10 @@
-# Booth Ledger — v0.4 development prototype
+# Booth Ledger — v0.5 development prototype
 
 Working name only; no branding decision. This is a single-booth, mobile-responsive, offline-first HTML, desktop and Android app source prototype, not a published SaaS or mobile app store release.
 
 ## Run
 
-Open `dist/Booth_Ledger.html` directly in a modern browser. It is self-contained, needs no server or libraries, and opens with clearly labeled fictional demo data. For real testing, use **Data sources** and select three from your own authorized Ricochet Go account:
+Open `dist/Booth_Ledger.html` directly in a modern browser. It is self-contained, needs no server or libraries, and opens to the import screen for a new user. Sample dashboard is optional and clearly fictional. For real testing, use **Data sources** and select three from your own authorized Ricochet Go account:
 
 1. Inventory > More > Export
 2. Payout > Export (pending)
@@ -35,7 +35,7 @@ node tests/browser.test.cjs
 # or CHROMIUM_PATH=/path/to/chromium node tests/browser.test.cjs
 ```
 
-Engine, desktop connector, and Android JS: 32 automated cases passed. Two mocked UI harnesses passed (offline and live IPC simulation). UI harness executed the bundled page scripts against a minimal mocked DOM, testing navigation, import, local save, editing, reconciliation, invalid import preservation, sandbox connection/refresh, expiration/reconnect, disconnect, and real-data isolation. Browser smoke test was attempted, but Chromium executable was missing from the development environment; visual and actual-browser end-to-end checks remain pending. Synthetic export fixtures follow known headers and rules; raw Example booth exports were not exercised. The sample dataset MUST NOT be represented as actual Example booth results.
+Engine, desktop connector, and Android JS: 32 automated cases and three mocked UI harnesses passed (offline, live desktop IPC and Android native bridge). UI harness executed the bundled page scripts against a minimal mocked DOM, testing navigation, import, local save, editing, reconciliation, invalid import preservation, first-run onboarding, direct sign-in, native enable-on-submit and disable-on-completion, optional sample view, and real-data isolation. Browser smoke test was attempted, but Chromium executable was missing from the development environment; visual and actual-browser end-to-end checks remain pending. Synthetic export fixtures follow known headers and rules; raw Example booth exports were not exercised. The sample dataset MUST NOT be represented as actual Example booth results.
 
 ## Authoritative data contract and limitations
 
@@ -43,14 +43,9 @@ Money is integer cents; dates are YYYY-MM-DD. Product and transaction identifier
 
 The remaining-after-recorded-costs metric is **not** profit: vendor earnings minus recorded rent/expenses and recorded unit costs. Unknown costs and possible unentered expenses are explicit. Sales filter uses sold date; paid receipts/rent use paid date. Income recognition and actual bank settlement are distinct. Payout receipts are manual, not connected bank data. Imported control totals are checked where present; missing controls produce warnings. Currency and dates assume US/Pacific vendor use. Only the first 250 matching item/sale rows are shown; search to narrow. Real multiple-booth support, per-user backend, authentication, cloud sync, statement amendments, privacy/security review and reliable access controls remain future work.
 
-## Testing the connection (v0.2)
+## First-run experience (v0.5)
 
-1. Open the HTML and choose **Data sources**.
-2. Under **Test Ricochet connection**, press **Connect test account**. It invokes the local sandbox adapter and runs actual CSV normalization/validation on the baseline test export bundle. It does not contact Ricochet or collect real credentials.
-3. Press **Sync now**. A second synthetic snapshot includes an item moved from pending to paid, a new sale, and inventory changes. Gross sales rise from $113.00 to $158.00, paid net from $30.80 to $73.30, pending earnings change from $55.25 to $51.00. A subsequent sync repeats the latest snapshot without duplicates.
-4. Use **View test dashboard** to inspect the result. The data is visibly labeled fictional; test state lives under a separate localStorage key. Your real uploaded booth stays untouched.
-5. Expand **Test failure handling**, simulate an invalid payout export or expired authorisation, then verify the last successful snapshot remains. Reconnect after expiry, or disconnect to end the test session.
-6. To test your own actual exports immediately, use the three-file upload workflow. Live mode is built into the desktop project and disabled by default. The fictional provider is not an external Ricochet sandbox or a substitute for live integration validation.
+A fresh install opens to Data sources, not fictional sales. The Android development build shows the actual Ricochet Go sign-in form directly and leaves manual CSV upload underneath. No simulated provider login, test account, fake sync controls, or developer toggle appears in the user interface. The optional View sample dashboard button displays explicitly fictional numbers without connecting to anything. The earlier sandbox adapter remains in the engine for automated tests only. The ordinary HTML and disabled desktop/release Android builds show a plain unavailable-connection message and support CSV upload.
 
 ## Desktop app and embedded Ricochet connector (v0.3)
 
@@ -77,9 +72,9 @@ In live mode, Data sources > Ricochet Go connection asks for the mall subdomain 
 
 Files: desktop/main.cjs (isolated runtime, development flag, IPC), desktop/preload.cjs (narrow bridge), desktop/connector-service.cjs (validation, concurrency guard, account binding), desktop/ricochet-connector.cjs (Playwright login and export implementation). Tests inject a fake browser driver and connector, verify redirect rejection, all three export actions, invalid export rejection, disabled mode, account isolation, no credentials written to storage, and repeated sync preservation of manually recorded costs. No real portal call was made.
 
-## Android (v0.4)
+## Android (v0.5)
 
-The Android project in `android/` is intended for Android device testing. It uses the existing dashboard as an embedded trusted local WebView, with the Android system file picker for CSVs. The read-only vendor connector is embedded in a separate WebView and uses a narrow native bridge only on the local dashboard. No server or hosted proxy is used. The remote portal has no native interface, and sign-in is scoped to the selected mall host. A normal visible portal login, menu actions, standard CSV downloads and same-origin blob exports are implemented. The password is transient, never written to local storage, and the portal WebView is destroyed and its cookies cleared after sync. The dashboard validates all three exports before committing. Live mode is off at launch; in a debug build the Data sources page allows explicitly enabling development mode. The release build refuses live mode. No live Ricochet access or distribution occurred.
+The Android project in `android/` is intended for Android device testing. It uses the existing dashboard as an embedded trusted local WebView, with the Android system file picker for CSVs. The read-only vendor connector is embedded in a separate WebView and uses a narrow native bridge only on the local dashboard. No server or hosted proxy is used. The remote portal has no native interface, and sign-in is scoped to the selected mall host. A normal visible portal login, menu actions, standard CSV downloads and same-origin blob exports are implemented. The password is transient, never written to local storage, and the portal WebView is destroyed and its cookies cleared after sync. The dashboard validates all three exports before committing. Live connector gate is off at launch; the debug app shows the normal sign-in form and its explicit Sign in & sync action opens the native gate only for that sync, then closes it. The release build refuses live mode. No live Ricochet access or distribution occurred.
 
 ### Build an APK
 
@@ -91,14 +86,14 @@ npm test
 gradle -p android :app:assembleDebug
 ```
 
-Expected APK path: `android/app/build/outputs/apk/debug/app-debug.apk`. Verify its signature with the SDK's apksigner and test on an Android device. A compiled APK is **not included** in this source archive: the present workspace has no Android SDK, Gradle, APK signing tools or Android emulator. The Java files passed Java parser syntax checks, but have not been type-checked against the Android SDK. The embedded JavaScript and mocked connection/bridge tests pass. Actual Android install, system file picker, WebView styling, lifecycle, portal selectors and downloads still require real-device validation.
+Expected APK path: `android/app/build/outputs/apk/debug/app-debug.apk`. Verify its signature with the SDK's apksigner and test on an Android device. A compiled APK is **not included** in this source archive: the present workspace has no Android SDK, Gradle, APK signing tools or Android emulator. The v0.4 native Android build passed SDK compilation in GitHub Actions. The v0.5 workflow recompiles and validates this update. The embedded JavaScript and mocked connection/bridge tests pass. Actual Android install, system file picker, WebView styling, lifecycle, portal selectors and downloads still require real-device validation.
 
 The included `.github/workflows/android-debug.yml` can build and signature-verify a debug APK in the explicitly approved public build branch (build-only workflow, no app backend). No real vendor data or credentials are included. Once built, download the APK artifact, extract it and install locally on Android. Debug signing keys can differ between independent build runners; a later upgrade may require a consistent signing key or uninstall, which can erase local app data. Establish a managed private signing key before ongoing testing. No app store publication or release packaging has been performed.
 
 ### Android test flow
 
-Open the debug APK (once compiled and installed). The initial dashboard displays fictional data. Data sources > Connect test account tests the local sandbox; manual CSV picker tests actual exported files. To exercise a permitted live test, use Data sources > Enable development connection and confirm the private development mode, then enter mall slug, booth name, username and password and choose Sign in & sync. Disable development connection when done; it also resets to off when restarting the app. The Android portal workflow is not yet verified against Ricochet, which may require selector or download handling adjustments. No challenge or verification bypass is implemented.
+Open the debug APK once compiled and installed. Data sources opens on a fresh installation and shows the Ricochet sign-in form with manual CSV picker underneath. Enter mall slug, booth name, username and password and choose Sign in & sync when ready for a permitted live connection test. The native gate is opened only by that click and closed on completion; no test account or developer switch appears. The optional sample dashboard contains fictional data and never touches the portal. The Android portal workflow is not yet verified against Ricochet, which may require selector or download handling adjustments. No challenge or verification bypass is implemented.
 
 ## Next milestone
 
-Install and run the desktop app on a development machine and perform visual/actual-browser QA against a local portal fixture. Validate against actual user-provided authorized CSVs, particularly unusual payout control and adjustment rows. After Ricochet permits live testing, confirm the exact sign-in fields, account selection, export controls, CSV schema and history coverage. Redesign or switch to an official interface if required. Release only with provider approval; if declined, distribute the CSV-only version. Finalize name, device form factor and pilot plans after product validation.
+Install and run the Android app on a device and perform visual/actual-browser QA against a local portal fixture. Validate against actual user-provided authorized CSVs, particularly unusual payout control and adjustment rows. After Ricochet permits live testing, confirm the exact sign-in fields, account selection, export controls, CSV schema and history coverage. Redesign or switch to an official interface if required. Release only with provider approval; if declined, distribute the CSV-only version. Finalize name, device form factor and pilot plans after product validation.
