@@ -5,7 +5,7 @@ function mockElement(name='',attrs={}) {
  return {innerText:name,textContent:name,children:[],disabled:false,value:'',clicked:0,
   getAttribute:k=>attrs[k]||null,getBoundingClientRect:()=>({width:20,height:20}),click(){this.clicked++;},dispatchEvent(){}};
 }
-function portal({ambiguous=false,action=null,formAction=null}={}){
+function portal({ambiguous=false,action=null,formAction=null,blobType='text/csv',blobBody='Item,Amount\nExample,12.00\n',fetchFails=false}={}){
  const user=mockElement(),pass=mockElement(),login=mockElement('Sign in'),inv=mockElement('Inventory'),more=mockElement('More'),exp=mockElement('Export'),payout=mockElement('Payout'),history=mockElement('Payout History');
  if(action!==null){user.form=pass.form=login.form={action};}
  if(formAction!==null)login.getAttribute=k=>k==='formaction'?formAction:null;
@@ -21,10 +21,23 @@ function portal({ambiguous=false,action=null,formAction=null}={}){
  };
  function Input(){}Object.defineProperty(Input.prototype,'value',{set(v){this.value=v;}});
  login.click=()=>{login.clicked++;buttons=[inv,more,exp,payout,history];if(ambiguous)buttons.push(mockElement('Inventory'));};
- const window={},blob=new Blob(['Item,Amount\nExample,12.00\n'],{type:'text/csv'});
- const ctx=vm.createContext({window,document:mockDocument,getComputedStyle:()=>({display:'block',visibility:'visible'}),HTMLInputElement:Input,Event:function(){},URL,location:{origin:'https://examplemall.ricoconsign.com'},fetch:async()=>({blob:async()=>blob})});
+ const window={},blob=new Blob([blobBody],{type:blobType}),objects=new Map();
+ let created=0,fetchCalls=0,clicks=0;
+ class PortalURL extends URL{
+  static createObjectURL(value){const url='blob:https://examplemall.ricoconsign.com/generated-'+(++created);objects.set(url,value);return url;}
+  static revokeObjectURL(url){objects.delete(url);}
+ }
+ class Anchor {
+  constructor(href,download=''){this.href=href;this.download=download;}
+  hasAttribute(n){return n==='download';}
+  click(){clicks++;}
+ }
+ const ctx=vm.createContext({window,document:mockDocument,getComputedStyle:()=>({display:'block',visibility:'visible'}),HTMLInputElement:Input,HTMLAnchorElement:Anchor,Event:function(){},URL:PortalURL,Blob,TextDecoder,Uint8Array,location:{origin:'https://examplemall.ricoconsign.com'},fetch:async url=>{fetchCalls++;if(fetchFails||url.includes('/generated-')&&!objects.has(url))throw Error('expired');return {ok:true,blob:async()=>objects.get(url)||blob};}});
  vm.runInContext(asset('portal.js'),ctx);
- return {api:window.__boothPortal,user,pass,login,inv,more,exp,payout,history,window,trigger:()=>capturer({target:{closest:()=>({href:'blob:https://examplemall.ricoconsign.com/id',download:'inventory.csv'})}})};
+ return {api:window.__boothPortal,user,pass,login,inv,more,exp,payout,history,window,objects,fetchCalls:()=>fetchCalls,clicks:()=>clicks,
+  create:value=>PortalURL.createObjectURL(value),revoke:url=>PortalURL.revokeObjectURL(url),
+  detachedClick:url=>new Anchor(url).click(),
+  trigger:()=>capturer({target:{closest:()=>({href:'blob:https://examplemall.ricoconsign.com/id',download:'inventory.csv'})}})};
 }
 test('Android document guard waits for a committed secure ready document and rejects other origins',()=>{
  const mall='https://examplemall.ricoconsign.com';
@@ -56,10 +69,38 @@ test('Android sign-in rejects off-origin actions before entering a password',()=
 test('Ambiguous controls fail closed instead of choosing the first account or page',()=>{
  const p=portal({ambiguous:true});p.api.login('dummy','secret');assert.equal(p.api.click('Inventory').state,'wait');assert.equal(p.inv.clicked,0);
 });
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
 test('Android portal captures a same-origin blob CSV through a normal link click',async()=>{
- const p=portal();p.api.arm();p.trigger();await new Promise(resolve=>setImmediate(resolve));
+ const p=portal();p.api.arm();p.trigger();await settle();
  const data=p.api.read(0);assert.equal(data.state,'part');assert.equal(data.done,true);assert.match(data.chunk,/Example,12.00/);
  p.api.arm();p.api.blob('blob:https://unrelated.invalid/id','data.csv','text/csv');assert.equal(p.api.read(0).state,'wait');
+});
+test('Blob reader accepts generic or empty MIME metadata and passes decoded text for native schema validation',async()=>{
+ for(const blobType of ['', 'text/plain','application/octet-stream','application/vnd.ms-excel']) {
+   const p=portal({blobType});p.api.arm();p.api.blob('blob:https://examplemall.ricoconsign.com/id');await settle();
+   assert.equal(p.api.read(0).state,'part');assert.match(p.api.read(0).chunk,/Item,Amount/);
+ }
+});
+test('Export retains a generated Blob before the portal revokes its URL, including detached link clicks',async()=>{
+ const fixture=fs.readFileSync(path.join(__dirname,'../fixtures/inventory.csv'),'utf8');
+ const p=portal({fetchFails:true});p.api.arm();
+ const url=p.create(new Blob([fixture],{type:'application/octet-stream'}));p.detachedClick(url);p.revoke(url);
+ await settle();const data=p.api.read(0);assert.equal(data.state,'part');assert.equal(data.chunk,fixture);assert.equal(p.fetchCalls(),0);assert.equal(p.clicks(),1);
+ // Native DownloadListener can arrive after revoke; the retained object still works.
+ p.api.arm();const url2=p.create(new Blob([fixture]));p.revoke(url2);p.api.blob(url2);await settle();
+ assert.equal(p.api.read(0).chunk,fixture);assert.equal(p.fetchCalls(),0);
+});
+test('Blob reader reports unavailable, oversized, empty, malformed text and stale captures without exposing URLs',async()=>{
+ const fail=portal({fetchFails:true});fail.api.arm();fail.api.blob('blob:https://examplemall.ricoconsign.com/id');await settle();assert.equal(fail.api.read(0).reason,'unavailable');
+ for(const [body,reason] of [['','empty'],[new Uint8Array([255,0,255]),'encoding'],[new Uint8Array(20*1024*1024+1),'large']]){
+  const p=portal({blobBody:body});p.api.arm();p.trigger();await settle();assert.equal(p.api.read(0).reason,reason);
+ }
+ const p=portal();p.api.arm();p.trigger();p.api.arm();await settle();assert.equal(p.api.read(0).state,'wait');
+});
+test('Blob reader decodes BOM-marked UTF-16 exports',async()=>{
+ const text='Item,Amount\r\nExample,12.00\r\n';
+ const buf=Buffer.concat([Buffer.from([255,254]),Buffer.from(text,'utf16le')]);
+ const p=portal({blobType:'',blobBody:buf});p.api.arm();p.trigger();await settle();assert.equal(p.api.read(0).chunk,text);
 });
 test('Android bridge reports disabled and reconstructs a sync result from bounded chunks',async()=>{
  let enabled=false,request,reads=0;

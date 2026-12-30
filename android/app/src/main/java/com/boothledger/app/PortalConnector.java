@@ -230,6 +230,8 @@ final class PortalConnector {
             default: done();
         }
     }
+    private int exportGroup(){return (stage-3)/3;}
+    private String exportName(){return exportGroup()==0?"Inventory":exportGroup()==1?"Pending payouts":"Payout history";}
     private boolean exportStage() { return stage==3||stage==4||stage==6||stage==7||stage==9||stage==10; }
     private void onDownload(String url,String agent,String disposition,String mime,long length) {
         if(finished || !exportStage() || downloadInProgress)return;
@@ -238,8 +240,9 @@ final class PortalConnector {
             String underlying=url.substring(5);
             if(!allowed(underlying)){downloadFailure="The export came from outside the selected mall.";return;}
             // Blob data stays in the portal document; read it in bounded chunks.
-            if(evaluating)main.postDelayed(()->onDownload(url,agent,disposition,mime,length),150);
-            else eval("window.__boothPortal.blob("+q(url)+","+q(disposition)+","+q(mime)+")",v->{});
+            final int group=exportGroup();
+            if(evaluating)main.postDelayed(()->{if(!finished&&exportStage()&&exportGroup()==group)onDownload(url,agent,disposition,mime,length);},150);
+            else eval("window.__boothPortal.blob("+q(url)+")",v->{});
             return;
         }
         if(!allowed(url)){downloadFailure="The export came from outside the selected mall.";return;}
@@ -276,16 +279,16 @@ final class PortalConnector {
                     address=URI.create(address).resolve(location).toString();continue;
                 }
                 if(status<200||status>=300)throw new Exception();
-                String type=c.getContentType(),filename=c.getHeaderField("Content-Disposition");
+                // The selected portal's advertised MIME/filename may be generic. Read
+                // bounded text and validate expected CSV headers in accept().
+                String type=c.getContentType();
                 String kind=(type==null?"":type).toLowerCase(java.util.Locale.ROOT);
-                if(kind.contains("text/html"))throw new Exception();
-                String evidence=(filename==null?"":filename)+" "+(type==null?"":type)+" "+(announcedName==null?"":announcedName)+" "+(announcedMime==null?"":announcedMime)+" "+address;
-                if(!evidence.toLowerCase(java.util.Locale.ROOT).contains("csv"))throw new Exception();
+                if(kind.contains("text/html")||kind.contains("application/json"))throw new Exception();
                 if(c.getContentLengthLong()>MAX)throw new Exception();
                 try(InputStream stream=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
                     byte[] buffer=new byte[8192];int n,total=0;
                     while((n=stream.read(buffer))!=-1){total+=n;if(total>MAX)throw new Exception();out.write(buffer,0,n);}
-                    return new String(out.toByteArray(),StandardCharsets.UTF_8);
+                    return PortalCsv.decode(out.toByteArray());
                 }
             } finally{c.disconnect();connection=null;}
         }
@@ -297,7 +300,17 @@ final class PortalConnector {
         final int waitingStage=stage;
         eval("window.__boothPortal.read("+offset+")",value->{
             if(stage!=waitingStage)return;
-            if("error".equals(value.optString("state"))){fail("The portal returned an unsupported CSV download.");return;}
+            if("error".equals(value.optString("state"))){
+                String reason=value.optString("reason"),detail;
+                switch(reason){
+                    case "empty":detail="the file was empty";break;
+                    case "large":detail="the file exceeded 20 MB";break;
+                    case "encoding":detail="the file was not supported text";break;
+                    case "unavailable":detail="the temporary download could not be read";break;
+                    default:detail="the generated file could not be read";
+                }
+                fail(exportName()+" export failed: "+detail+".");return;
+            }
             if(!"part".equals(value.optString("state"))){schedule();return;}
             if(chunks==null)chunks=new StringBuilder();
             String piece=value.optString("chunk","");
@@ -310,7 +323,8 @@ final class PortalConnector {
     private void accept(String csv) {
         if(finished||!exportStage())return;
         if(csv==null||csv.isEmpty()||csv.getBytes(StandardCharsets.UTF_8).length>MAX){fail("An export was empty or exceeded 20 MB.");return;}
-        int group=(stage-3)/3;
+        int group=exportGroup();
+        if(!PortalCsv.headerMatches(csv,group)){fail(exportName()+" export did not contain the expected Ricochet CSV columns.");return;}
         if(group==0)inventory=csv;else if(group==1)pending=csv;else if(group==2)history=csv;else {fail("Unexpected export.");return;}
         chunks=null;stage=(group+1)*3+2;deadline=SystemClock.elapsedRealtime()+PAGE_WAIT;
         schedule();
