@@ -10,6 +10,24 @@ public final class PortalAddressTest {
         check(PortalAddress.display("https://other.invalid:444/path").equals("https://other.invalid:444"));
         check(PortalAddress.display("intent://foo/password?token=secret").equals("(intent navigation)"));
         check(PortalAddress.display("not a URL").equals("(unavailable)"));
-        System.out.println("Java portal origin and redacted diagnostics tests passed");
+        for(String blank:new String[]{null,"","null","about:blank","about:blank#startup"}) {
+            check(PortalAddress.blankPage(blank));
+            check(!PortalAddress.allowed(MALL,blank));
+        }
+        check(!PortalAddress.blankPage("https://other.invalid"));
+        PortalNavigation nav=new PortalNavigation(MALL);
+        check(nav.evaluate(null)==PortalNavigation.Decision.WAIT);
+        check(nav.evaluate(MALL+"/login")==PortalNavigation.Decision.WAIT);
+        nav.committed("about:blank");
+        check(nav.evaluate(MALL+"/login")==PortalNavigation.Decision.WAIT);
+        nav.committed(MALL+"/login");
+        check(nav.evaluate(MALL+"/login")==PortalNavigation.Decision.READY);
+        check(nav.evaluate("about:blank")==PortalNavigation.Decision.WAIT);
+        check(nav.evaluate("https://other.invalid")==PortalNavigation.Decision.BLOCK);
+        nav.started();
+        check(nav.evaluate(MALL+"/inventory")==PortalNavigation.Decision.WAIT);
+        nav.committed(MALL+"/inventory");
+        check(nav.evaluate(MALL+"/inventory")==PortalNavigation.Decision.READY);
+        System.out.println("Java portal origin, redacted diagnostics and committed navigation tests passed");
     }
 }

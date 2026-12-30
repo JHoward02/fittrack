@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <application android:label="Booth Ledger" android:theme="@style/AppTheme" android:icon="@drawable/ic_launcher" android:usesCleartextTraffic="false" android:allowBackup="false" android:fullBackupContent="false" android:supportsRtl="true">
+    <application android:label="${appLabel}" android:theme="@style/AppTheme" android:icon="@drawable/ic_launcher" android:usesCleartextTraffic="false" android:allowBackup="false" android:fullBackupContent="false" android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>

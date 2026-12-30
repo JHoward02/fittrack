@@ -5,7 +5,7 @@ let selectorMap={'.nav':nav,'#main':main};
 let document={querySelector:s=>selectorMap[s],addEventListener:(ev,fn)=>handlers[ev]=fn};
 const ctx=vm.createContext({document,window:{scrollTo(){}},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},Intl,Date,console,confirm:()=>true,alert:m=>{throw Error(m);}});
 for(const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(code,ctx);
-assert.match(main.innerHTML,/Data sources/);assert.doesNotMatch(main.innerHTML,/Test Ricochet|test account|\$113\.00/);
+assert.match(main.innerHTML,/<h1>Dashboard<\/h1>/);assert.match(main.innerHTML,/Connect or import data/);assert.doesNotMatch(main.innerHTML,/Test Ricochet|test account|\$113\.00/);
 function go(page){return handlers.click({target:{closest:()=>({dataset:{go:page}})}});}
 function click(id){return handlers.click({target:{id,closest:()=>null}});}
 go('Data sources');assert.match(main.innerHTML,/Direct connection is unavailable/);assert.match(main.innerHTML,/type="file"/);assert.doesNotMatch(main.innerHTML,/Connect test account|Test Ricochet/);

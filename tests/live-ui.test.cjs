@@ -10,14 +10,14 @@ for(const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInCont
 const go=page=>handlers.click({target:{closest:()=>({dataset:{go:page}})}});
 const input=value=>({value});
 async function sync(){
- go('Data sources');assert.match(main.innerHTML,/Sign in & sync/);assert.doesNotMatch(main.innerHTML,/Connect test account|Test Ricochet|development connection/);
+ go('Data sources');assert.match(main.innerHTML,/Sign in & sync/);assert.doesNotMatch(main.innerHTML,/Connect test account|Test Ricochet|development connection|id="live-booth"/);
  let pw=input('dummy-password'),btn={disabled:false},msg={textContent:''};
- Object.assign(selectorMap,{'#live-msg':msg,'#live-booth':input('Example booth'),'#live-mall':input('examplemall'),'#live-user':input('dummy-name'),'#live-password':pw});
+ Object.assign(selectorMap,{'#live-msg':msg,'#live-mall':input('examplemall'),'#live-user':input('dummy-name'),'#live-password':pw});
  await handlers.submit({preventDefault(){},target:{id:'live-form',querySelector:()=>btn}});
  assert.equal(pw.value,'');
 }
 (async()=>{
- await new Promise(resolve=>setImmediate(resolve));await sync();assert.match(main.innerHTML,/Ricochet sync completed: 8 inventory records and 4 sale lines/);
+ await new Promise(resolve=>setImmediate(resolve));assert.match(main.innerHTML,/<h1>Dashboard<\/h1>/);await sync();assert.match(main.innerHTML,/Ricochet sync completed: 8 inventory records and 4 sale lines/);
  let saved=JSON.parse(store['booth-ledger-local-v1']);assert.equal(saved.snap.source,'ricochet');assert.equal(saved.accountKey,accountKey);assert.doesNotMatch(JSON.stringify(saved),/dummy-password|dummy-name/);
  go('Inventory');handlers.change({target:{id:'',classList:{contains:s=>s==='unitcost'},value:'9.00',dataset:{id:'0002'},setCustomValidity(){},reportValidity(){}}});
  await sync();saved=JSON.parse(store['booth-ledger-local-v1']);assert.equal(saved.costs['0002'],900);assert.equal(saved.snap.sales.length,4);

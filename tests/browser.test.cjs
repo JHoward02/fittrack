@@ -5,6 +5,8 @@ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePa
 const p=await browser.newPage({viewport:{width:1365,height:900}}),errors=[];
 p.on('pageerror',e=>errors.push(e.message));
 await p.goto('file://'+path.join(__dirname,'../dist/Booth_Ledger.html'));
+await p.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();
+await p.getByRole('button',{name:'Connect or import data'}).click();
 await p.getByRole('heading',{name:'Data sources',exact:true}).waitFor();
 assert(await p.getByText('Direct connection is unavailable in this version.',{exact:false}).isVisible());
 await p.getByRole('button',{name:'View sample dashboard'}).click();

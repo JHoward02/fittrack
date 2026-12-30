@@ -26,6 +26,20 @@ function portal({ambiguous=false,action=null,formAction=null}={}){
  vm.runInContext(asset('portal.js'),ctx);
  return {api:window.__boothPortal,user,pass,login,inv,more,exp,payout,history,window,trigger:()=>capturer({target:{closest:()=>({href:'blob:https://examplemall.ricoconsign.com/id',download:'inventory.csv'})}})};
 }
+test('Android document guard waits for a committed secure ready document and rejects other origins',()=>{
+ const mall='https://examplemall.ricoconsign.com';
+ function gate(origin,readyState='complete',documentElement={}) {
+  const sandbox={window:{location:{origin}},document:{readyState,documentElement}};
+  return(vm.runInNewContext(asset('portal-ready.js'),sandbox))(mall);
+ }
+ for(const transient of [undefined,'','null','about:blank'])assert.equal(gate(transient).state,'wait');
+ assert.equal(gate(mall,'loading').state,'wait');
+ assert.equal(gate(mall,'complete',null).state,'wait');
+ assert.equal(gate(mall,'interactive').state,'ready');
+ assert.equal(gate(mall).state,'ready');
+ assert.equal(gate('https://other.ricoconsign.com').state,'wrongOrigin');
+ assert.equal(gate('http://examplemall.ricoconsign.com').state,'wrongOrigin');
+});
 test('Android portal script uses visible login, then the three normal menu export actions',()=>{
  const p=portal();assert.equal(p.api.login('dummy','secret').state,'ok');assert.equal(p.user.value,'dummy');assert.equal(p.pass.value,'secret');assert.equal(p.login.clicked,1);
  for(const name of ['Inventory','More','Export','Payout','Export','Payout History','Export'])assert.equal(p.api.click(name).state,'ok');

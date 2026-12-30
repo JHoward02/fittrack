@@ -6,6 +6,11 @@ import java.util.Locale;
 /** Strict origin policy. Diagnostic displays omit user info, URL paths, query strings and fragments. */
 final class PortalAddress {
     private PortalAddress() {}
+    // Android can report no URL or an initial about:blank document before a navigation commits.
+    // These states are never approved network origins.
+    static boolean blankPage(String address) {
+        return address==null||address.isEmpty()||address.equals("null")||address.equals("about:blank")||address.startsWith("about:blank#");
+    }
     static boolean allowed(String expected,String address) {
         try {
             URI u=new URI(address), origin=new URI(expected);
