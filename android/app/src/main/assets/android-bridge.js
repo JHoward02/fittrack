@@ -10,7 +10,7 @@
       if (start.error) return start;
       const pieces = [];
       let offset = 0;
-      const deadline = Date.now() + 240000;
+      const deadline = Date.now() + 440000;
       while (Date.now() < deadline) {
         const result = JSON.parse(BoothNative.readResult(start.id, offset));
         if (result.error) return result;

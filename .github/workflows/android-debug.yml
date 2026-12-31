@@ -41,9 +41,10 @@ jobs:
       - name: Test native origin and diagnostic policy
         run: |
           mkdir -p /tmp/booth-origin-tests
-          javac -d /tmp/booth-origin-tests android/app/src/main/java/com/boothledger/app/PortalAddress.java android/app/src/main/java/com/boothledger/app/PortalNavigation.java android/app/src/main/java/com/boothledger/app/PortalCsv.java tests/PortalAddressTest.java tests/PortalCsvTest.java
+          javac -d /tmp/booth-origin-tests android/app/src/main/java/com/boothledger/app/PortalAddress.java android/app/src/main/java/com/boothledger/app/PortalNavigation.java android/app/src/main/java/com/boothledger/app/PortalCsv.java android/app/src/main/java/com/boothledger/app/PortalSteps.java tests/PortalAddressTest.java tests/PortalCsvTest.java tests/PortalStepsTest.java
           java -cp /tmp/booth-origin-tests com.boothledger.app.PortalAddressTest
           java -cp /tmp/booth-origin-tests com.boothledger.app.PortalCsvTest
+          java -cp /tmp/booth-origin-tests com.boothledger.app.PortalStepsTest
       - run: gradle -p android :app:assembleDebug
       - name: Verify APK signature
         run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk'
@@ -51,6 +52,6 @@ jobs:
         run: sha256sum android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Booth-Ledger-Android-v0.8-debug
+          name: Booth-Ledger-Android-v0.9-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7

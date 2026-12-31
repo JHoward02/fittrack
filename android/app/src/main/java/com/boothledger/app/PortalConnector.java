@@ -14,6 +14,9 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Button;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 
@@ -34,7 +37,7 @@ final class PortalConnector {
     interface Result { void complete(JSONObject bundle, String error); }
     interface Eval { void complete(JSONObject value); }
     private static final int MAX = 20 * 1024 * 1024;
-    private static final long PAGE_WAIT = 25000, EXPORT_WAIT = 45000;
+    private static final long PAGE_WAIT = 25000, EXPORT_WAIT = 45000, ASSISTED_WAIT = 120000, TOTAL_WAIT = 420000;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Context context;
@@ -46,7 +49,12 @@ final class PortalConnector {
     private String loadingStatus="waiting for the first page to load";
     private String user, password;
     private WebView web;
-    private boolean finished, evaluating, downloadInProgress;
+    private boolean finished, evaluating, downloadInProgress, assisted, manualReady, manualRequested;
+    private String assistCause="";
+    private LinearLayout overlay;
+    private TextView progress;
+    private Button manualButton;
+    private final Runnable tickTask=this::tick;
     private int stage;
     private long deadline;
     private String inventory, pending, history;
@@ -69,12 +77,50 @@ final class PortalConnector {
         }
     }
     boolean allowed(String address) { return PortalAddress.allowed(origin,address); }
-    private String phase() {
-        if(stage==0)return "opening or submitting sign-in";
-        if(stage==1)return "waiting for vendor Inventory after sign-in";
-        if(stage<=4)return "exporting Inventory";
-        if(stage<=7)return "exporting pending payouts";
-        return "exporting payout history";
+    private String phase() { return PortalSteps.phase(stage); }
+    private String exportName(){return PortalSteps.name(exportGroup());}
+    private int exportGroup(){return PortalSteps.group(stage);}
+    private String ticket(){return "report-"+exportGroup();}
+    private void renderProgress() {
+        if(progress==null)return;
+        String label=stage<=0?"Signing in":stage>=11?"Validating all three reports":exportName()+" ("+(exportGroup()+1)+" of 3)";
+        progress.setText(label+"\n"+(assisted?
+            (manualReady?PortalSteps.instructions(exportGroup()):"Preparing the portal · "+loadingStatus)+"\n"+assistCause:
+            phase()+" · "+loadingStatus));
+        manualButton.setVisibility(assisted||stage==0||stage>=11?View.GONE:View.VISIBLE);
+        manualButton.setEnabled(!manualRequested);
+    }
+    private void showPortal() {
+        overlay=new LinearLayout(context);overlay.setOrientation(LinearLayout.VERTICAL);
+        overlay.setBackgroundColor(0xfff4f3ef);
+        int pad=(int)(12*context.getResources().getDisplayMetrics().density);
+        LinearLayout toolbar=new LinearLayout(context);toolbar.setOrientation(LinearLayout.VERTICAL);
+        toolbar.setPadding(pad,pad,pad,0);
+        progress=new TextView(context);progress.setTextColor(0xff203b31);progress.setTextSize(16);
+        toolbar.addView(progress,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout buttons=new LinearLayout(context);
+        manualButton=new Button(context);manualButton.setText("Continue manually");
+        manualButton.setOnClickListener(v->{if(!finished&&stage>=1&&stage<11){manualRequested=true;renderProgress();schedule();}});
+        Button cancelButton=new Button(context);cancelButton.setText("Cancel sync");cancelButton.setOnClickListener(v->cancel());
+        buttons.addView(manualButton,new LinearLayout.LayoutParams(0,-2,1));
+        buttons.addView(cancelButton,new LinearLayout.LayoutParams(0,-2,1));
+        toolbar.addView(buttons,new LinearLayout.LayoutParams(-1,-2));
+        overlay.addView(toolbar,new LinearLayout.LayoutParams(-1,-2));
+        overlay.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+        web.setOnTouchListener((v,event)->!assisted||!manualReady);
+        root.addView(overlay,new FrameLayout.LayoutParams(-1,-1));
+        renderProgress();
+    }
+    private void beginAssisted() {
+        if(finished||assisted||stage<1||stage>=11)return;
+        assistCause=manualRequested?"Manual continuation selected.":"Automatic sync paused: "+phase()+" ("+loadingStatus+").";
+        assisted=true;manualReady=false;manualRequested=false;
+        stage=PortalSteps.waitStage(exportGroup());
+        deadline=SystemClock.elapsedRealtime()+ASSISTED_WAIT;
+        loadingStatus="arming the expected export";
+        web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        web.setFocusable(true);web.setFocusableInTouchMode(true);
+        renderProgress();schedule();
     }
     private String redirectMessage(String address,String source) {
         return "Portal navigation stopped while "+phase()+". Expected "+PortalAddress.display(origin)
@@ -125,7 +171,9 @@ final class PortalConnector {
                 }
                 @Override public void onPageStarted(WebView v,String address,Bitmap favicon) {
                     if(finished)return;
-                    navigation.started();loadingStatus="waiting for page to finish loading";
+                    navigation.started();manualReady=false;loadingStatus="waiting for page to finish loading";
+                    if(offset>0){fail("Portal changed pages while reading "+exportName()+".");return;}
+                    renderProgress();
                     if(!PortalAddress.blankPage(address)&&!allowed(address)){
                         v.stopLoading();stopRedirect(address,"page started");
                     }
@@ -149,10 +197,11 @@ final class PortalConnector {
                 }
             });
             web.setDownloadListener((url,agent,disposition,mime,length)->onDownload(url,agent,disposition,mime,length));
-            // The remote WebView is placed behind the trusted dashboard, never above it.
-            root.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
+            // Show the original selected portal beneath an app-owned status and cancel bar.
+            // The portal remains a separate WebView without any native bridge.
             stage=0; deadline=SystemClock.elapsedRealtime()+PAGE_WAIT;
-            main.postDelayed(()->fail("Ricochet sync timed out."),220000);
+            showPortal();
+            main.postDelayed(()->fail("Ricochet sync timed out while "+phase()+" ("+loadingStatus+")."),TOTAL_WAIT);
             web.loadUrl(origin+"/login");
             schedule();
         });
@@ -162,17 +211,17 @@ final class PortalConnector {
         if(!allowed(address)){stopRedirect(address,source);return;}
         navigation.committed(address);loadingStatus="waiting for portal controls";
     }
-    private void schedule() { if(!finished) main.postDelayed(this::tick,220); }
-    private void next() { stage++;deadline=SystemClock.elapsedRealtime()+((stage==4||stage==7||stage==10)?EXPORT_WAIT:PAGE_WAIT); schedule(); }
+    private void schedule() { if(!finished){main.removeCallbacks(tickTask);main.postDelayed(tickTask,220);} }
+    private void next() { stage++;deadline=SystemClock.elapsedRealtime()+((stage==4||stage==7||stage==10)?EXPORT_WAIT:PAGE_WAIT); renderProgress();schedule(); }
     private void eval(String action, Eval callback) {
         if(finished||web==null)return;
         String page=web.getUrl();
         PortalNavigation.Decision decision=navigation.evaluate(page);
-        if(decision==PortalNavigation.Decision.WAIT) {loadingStatus="waiting for a committed portal page";callback.complete(obj("state","wait"));return;}
+        if(decision==PortalNavigation.Decision.WAIT) {manualReady=false;loadingStatus="waiting for a committed portal page";callback.complete(obj("state","wait"));return;}
         if(decision==PortalNavigation.Decision.BLOCK){stopRedirect(page,"WebView current URL");return;}
         String code="(function(){const gate=("+readyScript+")("+q(origin)+");if(gate.state!=='ready')return JSON.stringify(gate);"
             +"if(!window.__boothPortal){"+script+"}return JSON.stringify("+action+");})()";
-        evaluating=true;
+        evaluating=true;renderProgress();
         web.evaluateJavascript(code,raw->{
             evaluating=false;if(finished)return;
             JSONObject value;
@@ -184,9 +233,13 @@ final class PortalConnector {
             if("wait".equals(value.optString("state"))) {
                 String reason=value.optString("reason");
                 loadingStatus="document-origin-unavailable".equals(reason)?"waiting for the secure document origin":
-                    "document-loading".equals(reason)?"waiting for document loading":"waiting for portal controls";
+                    "document-loading".equals(reason)?"waiting for document loading":
+                    "awaiting-download".equals(reason)?"waiting for a CSV download":
+                    "reading-download".equals(reason)?"reading the generated CSV":
+                    "capture-not-armed".equals(reason)?"preparing CSV capture":
+                    "control-not-found".equals(reason)?"expected control not found or ambiguous":"waiting for portal controls";
             } else loadingStatus="portal controls available";
-            callback.complete(value);
+            callback.complete(value);renderProgress();
         });
     }
     private void click(String name) {
@@ -196,23 +249,27 @@ final class PortalConnector {
     }
     private void startExport() {
         final int startingStage=stage;
-        chunks=null;offset=0;downloadFailure=null;downloadInProgress=false;
-        eval("window.__boothPortal.arm()",armed->{
+        if(downloadFailure!=null){fail(exportName()+": "+downloadFailure);return;}
+        if(downloadInProgress){next();return;}
+        // Arm once per expected report and perform the click atomically. Retain pending
+        // capture state across retries rather than discarding an asynchronous download.
+        eval("window.__boothPortal.clickExport("+q(ticket())+")",clicked->{
             if(stage!=startingStage)return;
-            if(!"ok".equals(armed.optString("state"))){schedule();return;}
-            eval("window.__boothPortal.click('Export')",clicked->{
-                if(stage!=startingStage)return;
-                if("ok".equals(clicked.optString("state")) || downloadInProgress)next();
-                else schedule();
-            });
+            if("ok".equals(clicked.optString("state")) || downloadInProgress)next();
+            else schedule();
         });
     }
     private void tick() {
         if(finished)return;
-        if(evaluating){schedule();return;}
         if(SystemClock.elapsedRealtime()>deadline) {
-            fail(stage<=1?"Could not complete sign-in ("+loadingStatus+"). Check the login or verification step.":"Could not locate or download a full CSV export in the portal ("+loadingStatus+").");return;
+            if(evaluating){fail("Portal stopped responding while "+phase()+".");return;}
+            if(!assisted&&stage>=1&&stage<11){beginAssisted();return;}
+            fail("Could not complete "+phase()+" ("+loadingStatus+").");return;
         }
+        if(evaluating){schedule();return;}
+        if(manualRequested&&!assisted&&stage>=1&&stage<11){beginAssisted();return;}
+        renderProgress();
+        if(assisted&&stage<11){waitExport();return;}
         switch(stage) {
             case 0:
                 eval("window.__boothPortal.login("+q(user)+","+q(password)+")",value->{
@@ -230,8 +287,6 @@ final class PortalConnector {
             default: done();
         }
     }
-    private int exportGroup(){return (stage-3)/3;}
-    private String exportName(){return exportGroup()==0?"Inventory":exportGroup()==1?"Pending payouts":"Payout history";}
     private boolean exportStage() { return stage==3||stage==4||stage==6||stage==7||stage==9||stage==10; }
     private void onDownload(String url,String agent,String disposition,String mime,long length) {
         if(finished || !exportStage() || downloadInProgress)return;
@@ -246,15 +301,15 @@ final class PortalConnector {
             return;
         }
         if(!allowed(url)){downloadFailure="The export came from outside the selected mall.";return;}
-        downloadInProgress=true;
+        downloadInProgress=true;manualReady=false;loadingStatus="downloading CSV";renderProgress();
         String referer=web.getUrl();
-        final int exportGroup=(stage-3)/3;
+        final int exportGroup=exportGroup();
         io.submit(()->{
             String value=null,error=null;
             try{value=fetch(url,agent,referer,disposition,mime);}catch(Exception ex){error="A CSV download failed or was invalid.";}
             final String data=value,problem=error;
             main.post(()->{
-                if(finished||!exportStage()||(stage-3)/3!=exportGroup)return;
+                if(finished||!exportStage()||exportGroup()!=exportGroup)return;
                 downloadInProgress=false;
                 if(problem!=null)downloadFailure=problem;
                 else accept(data);
@@ -295,11 +350,12 @@ final class PortalConnector {
         throw new Exception();
     }
     private void waitExport() {
-        if(downloadFailure!=null){fail(downloadFailure);return;}
-        if(downloadInProgress){schedule();return;}
+        if(downloadFailure!=null){fail(exportName()+": "+downloadFailure);return;}
+        if(downloadInProgress){manualReady=false;renderProgress();schedule();return;}
         final int waitingStage=stage;
-        eval("window.__boothPortal.read("+offset+")",value->{
+        eval("(window.__boothPortal.ensureArmed("+q(ticket())+"),window.__boothPortal.read("+offset+"))",value->{
             if(stage!=waitingStage)return;
+            manualReady=assisted&&"awaiting-download".equals(value.optString("reason"));
             if("error".equals(value.optString("state"))){
                 String reason=value.optString("reason"),detail;
                 switch(reason){
@@ -326,8 +382,12 @@ final class PortalConnector {
         int group=exportGroup();
         if(!PortalCsv.headerMatches(csv,group)){fail(exportName()+" export did not contain the expected Ricochet CSV columns.");return;}
         if(group==0)inventory=csv;else if(group==1)pending=csv;else if(group==2)history=csv;else {fail("Unexpected export.");return;}
-        chunks=null;stage=(group+1)*3+2;deadline=SystemClock.elapsedRealtime()+PAGE_WAIT;
-        schedule();
+        chunks=null;offset=0;downloadFailure=null;downloadInProgress=false;manualReady=false;
+        stage=(group+1)*3+2;
+        if(assisted&&stage<11)stage=PortalSteps.waitStage(group+1);
+        loadingStatus="preparing next report";
+        deadline=SystemClock.elapsedRealtime()+(assisted?ASSISTED_WAIT:PAGE_WAIT);
+        renderProgress();schedule();
     }
     private void done() {
         if(inventory==null||pending==null||history==null){fail("The export bundle was incomplete.");return;}
@@ -345,7 +405,8 @@ final class PortalConnector {
         main.removeCallbacksAndMessages(null);
         HttpURLConnection c=connection;if(c!=null)c.disconnect();
         io.shutdownNow();
-        if(web!=null){web.stopLoading();web.clearHistory();web.clearCache(true);root.removeView(web);web.destroy();web=null;}
+        if(web!=null){web.stopLoading();web.clearHistory();web.clearCache(true);if(overlay!=null)overlay.removeView(web);web.destroy();web=null;}
+        if(overlay!=null){root.removeView(overlay);overlay=null;progress=null;manualButton=null;}
         android.webkit.WebStorage.getInstance().deleteOrigin(origin);
         CookieManager.getInstance().removeAllCookies(v->CookieManager.getInstance().flush());
     }

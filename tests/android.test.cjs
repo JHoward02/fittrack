@@ -128,3 +128,22 @@ test('Generated Android HTML loads narrow bridge before UI; standalone HTML has 
  assert.doesNotMatch(html,/window\.boothConnector = Object\.freeze/);
  assert.match(android,/Content-Security-Policy/);
 });
+
+test('Repeated export polling preserves capture and clicks the visible Export only once per report',async()=>{
+ const p=portal();p.api.login('dummy','secret');
+ assert.equal(p.api.read(0).reason,'capture-not-armed');
+ assert.equal(p.api.clickExport('report-0').state,'ok');
+ assert.equal(p.api.read(0).reason,'awaiting-download');
+ const blob=p.create(new Blob(['Item,Amount\nExample,12.00\n']));p.detachedClick(blob);p.revoke(blob);
+ assert.equal(p.api.read(0).reason,'reading-download');
+ p.api.ensureArmed('report-0');p.api.clickExport('report-0');
+ await settle();assert.equal(p.exp.clicked,1);assert.equal(p.api.read(0).state,'part');
+ p.api.ensureArmed('report-1');assert.equal(p.api.read(0).reason,'awaiting-download');
+ p.api.clickExport('report-1');assert.equal(p.exp.clicked,2);
+});
+test('Assisted capture can be armed without clicking Export, and missing controls report the reason',async()=>{
+ const p=portal();
+ assert.equal(p.api.clickExport('report-0').reason,'control-not-found');
+ p.api.ensureArmed('report-0');assert.equal(p.exp.clicked,0);
+ p.trigger();await settle();assert.equal(p.api.read(0).state,'part');
+});

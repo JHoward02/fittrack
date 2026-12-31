@@ -120,11 +120,11 @@
     },
     click(name) {
       const target=control(name);
-      if(!target)return {state:'wait'};
+      if(!target)return {state:'wait',reason:'control-not-found'};
       target.click();return {state:'ok'};
     },
-    arm() {
-      window.__boothCapture={state:'idle',retained:new Map(),total:0};
+    arm(ticket) {
+      window.__boothCapture={state:'idle',ticket,retained:new Map(),total:0};
       if (!window.__boothCaptureListener) {
         document.addEventListener('click',e=>{
           const a=e.target?.closest?.('a[href]');
@@ -134,10 +134,25 @@
       }
       return {state:'ok'};
     },
+    ensureArmed(ticket) {
+      if(!window.__boothCapture || window.__boothCapture.ticket!==ticket) this.arm(ticket);
+      return {state:'ok'};
+    },
+    clickExport(ticket) {
+      this.ensureArmed(ticket);
+      const cap=window.__boothCapture;
+      if(cap.requested || cap.state!=='idle')return {state:'ok'};
+      const target=control('Export');
+      if(!target)return {state:'wait',reason:'control-not-found'};
+      cap.requested=true;
+      target.click();return {state:'ok'};
+    },
     blob(url){captureBlob(url);return {state:'ok'};},
     read(offset) {
       const cap=window.__boothCapture;
-      if(!cap||cap.state==='idle'||cap.state==='pending')return {state:'wait'};
+      if(!cap)return {state:'wait',reason:'capture-not-armed'};
+      if(cap.state==='idle')return {state:'wait',reason:'awaiting-download'};
+      if(cap.state==='pending')return {state:'wait',reason:'reading-download'};
       if(cap.state==='error')return {state:'error',reason:cap.reason};
       let end=Math.min(offset+32000,cap.text.length);
       if(end<cap.text.length&&/[\uD800-\uDBFF]/.test(cap.text.charAt(end-1)))end--;

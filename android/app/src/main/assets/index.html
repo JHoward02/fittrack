@@ -1,0 +1,306 @@
+<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Booth Ledger | Vendor workspace</title><meta name="color-scheme" content="light"><style>
+:root{--bg:#f6f5f1;--panel:#fff;--ink:#222e28;--muted:#69736b;--line:#e4e6df;--green:#244f42;--light:#e6eee8;--amber:#8a6017;--bad:#a63d31;--radius:13px}*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #4c9279;outline-offset:2px}button:disabled{cursor:not-allowed;opacity:.5}.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}.sidebar{background:#203d33;color:#fff;padding:30px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}.brand{display:flex;gap:11px;align-items:center;font-family:Georgia,serif;font-size:24px;letter-spacing:-.8px;padding:0 10px 24px}.brandmark{width:31px;height:31px;border:1px solid #bed5c1;border-radius:7px;display:grid;place-items:center;font:20px Georgia}.nav{display:grid;gap:5px}.nav button{background:none;border:0;color:#c9d9d0;text-align:left;padding:11px 12px;border-radius:8px;display:flex;gap:12px;align-items:center}.nav button.active{background:#3a6150;color:white;font-weight:600}.sidebar .foot{margin-top:auto;color:#c2d4c9;padding:12px;font-size:12px;border-top:1px solid #456457}.main{max-width:1450px;width:100%;padding:33px 42px 64px;margin:auto;align-self:start}header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}h1,h2,h3,p{margin:0}h1{font:600 31px/1.15 Georgia,serif;letter-spacing:-.7px}h2{font-size:16px}h3{font-size:15px}.sub{color:var(--muted);margin-top:7px}.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:#537a60}.dot.warn{background:#d39432}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}.btn{background:#fff;border:1px solid #cfd5cf;border-radius:8px;padding:9px 13px;color:var(--ink);font-weight:600}.btn.primary{background:var(--green);border-color:var(--green);color:white}.btn.danger{color:var(--bad)}input,select{padding:9px 11px;border:1px solid #ced4ce;background:#fff;color:var(--ink);border-radius:7px;max-width:100%}label{font-size:12px;color:#505d54;display:block;font-weight:600;margin-bottom:5px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.panel,.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}.kpi .label{color:var(--muted);font-size:12px;font-weight:600}.kpi .value{font-size:27px;font-weight:700;letter-spacing:-.8px;margin-top:7px;line-height:1.18}.kpi .hint{color:var(--muted);font-size:11px;margin-top:7px}.banner{border:1px solid #e4d7b6;background:#fcf8ec;padding:12px 14px;border-radius:9px;color:#735419;margin-bottom:15px;font-size:13px}.banner.green{background:#eaf1eb;color:#325e47;border-color:#cedfd0}.two{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-bottom:16px}.panel h2{margin-bottom:4px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}.small{font-size:12px;color:var(--muted)}.bar-row{display:grid;grid-template-columns:100px minmax(30px,1fr) 75px;gap:10px;align-items:center;margin:14px 0;font-size:12px}.bar-track{height:13px;background:#f0f1ed;border-radius:3px;overflow:hidden}.bar{height:100%;background:#527c63;border-radius:3px}.bar-row b{text-align:right}.ledger{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf0ea}.ledger:last-child{border-bottom:0}.ledger strong{font-variant-numeric:tabular-nums}.negative{color:var(--bad)}.table-wrap{overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #e9ebe5}th{color:var(--muted);background:#fafbf8;font-size:11px;text-transform:uppercase;letter-spacing:.4px}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}tr:last-child td{border:0}.pill{padding:4px 8px;border-radius:30px;background:#e8f0e8;color:#3a6047;font-size:11px;font-weight:600}.pill.pending{background:#fbf0d6;color:#825b15}.empty{color:var(--muted);padding:25px;text-align:center}.import-grid{display:grid;gap:12px;margin:18px 0}.upload-row{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:20px;padding:14px;border:1px solid var(--line);border-radius:10px}.upload-row input{width:100%;font-size:12px}.upload-row h3{margin-bottom:3px}.connect{display:flex;justify-content:space-between;align-items:center;gap:18px}.spacer{height:16px}.error{color:#8b332d;background:#fcece8;border:1px solid #eac5bf;padding:12px;border-radius:8px;margin-top:12px}.success{color:#245a3b;background:#eaf4ea;border:1px solid #cde1d0;padding:12px;border-radius:8px;margin-top:12px}.fieldrow{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:10px 0}.money-input{width:105px;padding:6px}.details{margin-top:12px;font-size:12px;color:var(--muted)}summary{cursor:pointer;color:var(--green)}.details ul{max-height:190px;overflow:auto}.mobilebrand{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap}.metric-bottom{margin:10px 0 0;color:var(--muted);font-size:12px}.labelrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}@media(max-width:1050px){.main{padding:25px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.shell{grid-template-columns:190px 1fr}.brand{font-size:21px}}@media(max-width:700px){.shell{display:block}.sidebar{height:auto;position:sticky;z-index:2;padding:10px 12px}.brand{font-size:20px;padding:0 0 8px}.brandmark{width:26px;height:26px}.nav{display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;padding:7px 10px;font-size:12px}.sidebar .foot{display:none}.main{padding:20px 15px 45px}.upload-row{grid-template-columns:1fr;gap:10px}header{display:block}header .status{display:inline-flex;margin-top:12px}.kpi{padding:14px}.kpi .value{font-size:23px}.panel{padding:15px}.connect{display:block}.connect button{margin-top:12px}h1{font-size:28px}.bar-row{grid-template-columns:85px 1fr 65px}.toolbar{margin-bottom:12px}}
+</style></head><body><div class="shell"><aside class="sidebar"><div class="brand"><span class="brandmark">B</span> Booth Ledger</div><nav class="nav" aria-label="Workspace"></nav><div class="foot">Local workspace · v0.8<br>Read-only with respect to mall data</div></aside><main class="main" id="main"></main></div>
+<script>// Loaded only in the trusted local Booth Ledger WebView; no third-party page receives this bridge.
+(() => {
+  if (!window.BoothNative) return;
+  window.boothConnector = Object.freeze({
+    status: async () => JSON.parse(BoothNative.status()),
+    enable: async () => JSON.parse(BoothNative.enable()),
+    disable: async () => JSON.parse(BoothNative.disable()),
+    sync: async ({mall, username, password}) => {
+      const start = JSON.parse(BoothNative.startSync(JSON.stringify({mall, username, password})));
+      if (start.error) return start;
+      const pieces = [];
+      let offset = 0;
+      const deadline = Date.now() + 440000;
+      while (Date.now() < deadline) {
+        const result = JSON.parse(BoothNative.readResult(start.id, offset));
+        if (result.error) return result;
+        if (result.state === 'pending') {
+          await new Promise(resolve => setTimeout(resolve, 200));
+          continue;
+        }
+        if (result.state !== 'part' || !Number.isInteger(result.next) || result.next < offset) throw Error('Invalid mobile connector response.');
+        pieces.push(result.chunk);
+        offset = result.next;
+        if (result.done) return JSON.parse(pieces.join(''));
+      }
+      BoothNative.cancel(start.id);
+      return {error:'Ricochet sync timed out.'};
+    }
+  });
+})();
+</script><script>/* Booth Ledger v0.1: deterministic, read-only import engine. No network requests. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BoothEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const fail=m=>{throw new Error(m)};
+const str=v=>String(v??'').trim();
+const textId=v=>str(v).replace(/^'/,'');
+const norm=v=>str(v).toLowerCase().replace(/\s+/g,' ');
+function csv(text){
+  text=String(text).replace(/^\uFEFF/,'');
+  let rows=[],row=[],field='',quoted=false,closed=false;
+  for(let i=0;i<text.length;i++){
+    let c=text[i];
+    if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++;}else{quoted=false;closed=true;}}else field+=c;continue;}
+    if(c==='\r'&&text[i+1]==='\n')continue;
+    if(c===','||c==='\n'||c==='\r'){row.push(field);field='';closed=false;if(c!==','){if(row.some(v=>str(v)))rows.push(row);row=[];}continue;}
+    if(c==='"'&&!field&&!closed){quoted=true;continue;}
+    if(closed){if(/\s/.test(c))continue;fail('Malformed CSV: text after a quoted field.');}
+    if(c==='"')fail('Malformed CSV: unexpected quote.');
+    field+=c;
+  }
+  if(quoted)fail('Malformed CSV: unclosed quoted field.');
+  if(field||row.length){row.push(field);if(row.some(v=>str(v)))rows.push(row);}
+  if(!rows.length)fail('CSV has no header.');
+  return rows;
+}
+const required={
+ inventory:['Product ID','SKU','Name','Category','In stock','Agreed Price','Aged Price','Quantity','Inventory','Consignor %'],
+ pending:['Item','Sale#','Agreed','Cost/Split','Aged Price','Discounts','Sold Date','Amount'],
+ history:['Item','Sale','Agreed','Cost/Split','Aged Price','Discounts','Paid','Sold','Amount','Check#']
+};
+function records(text,type){
+ const rows=csv(text), headers=rows.shift().map(norm), need=required[type];
+ if(!need)fail('Unknown export type.');
+ if(new Set(headers.filter(Boolean)).size!==headers.filter(Boolean).length)fail(type+': duplicate headers.');
+ const missing=need.filter(k=>!headers.includes(norm(k)));
+ if(missing.length)fail(type+': missing fields: '+missing.join(', '));
+ return rows.map((row,i)=>{
+  // Summary/control rows sometimes omit trailing empty columns; pad only those.
+  if(row.length>headers.length&&row.slice(headers.length).some(str))fail(type+' row '+(i+2)+': too many fields.');
+  if(row.length<headers.length&&!/total|rent|adjustment/i.test(row[0]||''))fail(type+' row '+(i+2)+': too few fields.');
+  const o={_row:i+2};headers.forEach((k,j)=>{if(k)o[k]=str(row[j]);});return o;
+ });
+}
+function money(x,label,optional=false){
+ let s=str(x);if(!s){if(optional)return null;fail(label+': missing amount.');}
+ let negative=/^\(.*\)$/.test(s);if(negative)s=s.slice(1,-1);
+ s=s.replace(/[$,\s]/g,'');
+ if(!/^[+-]?\d+(?:\.\d{1,2})?$/.test(s))fail(label+': invalid amount '+str(x));
+ let n=Math.round(Number(s)*100)*(negative?-1:1);
+ if(!Number.isSafeInteger(n))fail(label+': amount out of range.');
+ return n;
+}
+function percent(x,label){
+ let s=str(x);if(!s)return null;
+ let pct=s.endsWith('%');s=s.replace(/%$/,'');
+ if(!/^\d+(?:\.\d+)?$/.test(s))fail(label+': invalid share.');
+ let n=Number(s);if(pct||n>1)n/=100;
+ if(n<0||n>1)fail(label+': share out of range.');
+ return n;
+}
+function date(x,label,optional=false){
+ let s=str(x);if(!s&&optional)return null;
+ let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T].*)?$/),y,mo,d;
+ if(m){[,y,mo,d]=m;}else{m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/);if(!m)fail(label+': invalid date '+s);[,mo,d,y]=m;}
+ let dt=new Date(Date.UTC(+y,+mo-1,+d));if(dt.getUTCFullYear()!==+y||dt.getUTCMonth()+1!==+mo||dt.getUTCDate()!==+d)fail(label+': invalid calendar date.');
+ return dt.toISOString().slice(0,10);
+}
+function quantity(x,label){let s=str(x);if(!/^\d+$/.test(s))fail(label+': invalid quantity.');let n=Number(s);if(!Number.isSafeInteger(n))fail(label+': quantity out of range.');return n;}
+function discount(s,label){s=str(s);if(!s||s==='0'||s==='0.00'||s==='$0.00'||s==='-')return 0;let m=s.match(/^Sale\s*:\s*(.+)$/i);let n=money(m?m[1]:s,label);if(n<0)fail(label+': negative discount.');return n;}
+const sum=(xs,fn)=>xs.reduce((a,x)=>a+fn(x),0);
+const dayDiff=(a,b)=>Math.floor((Date.parse(a)-Date.parse(b))/86400000);
+function inventory(text,warnings){
+ let seen=new Set();
+ return records(text,'inventory').map(r=>{
+ const l='Inventory row '+r._row;let id=textId(r['product id']),sku=textId(r.sku);if(!id||seen.has(id)||['__proto__','constructor','prototype'].includes(id))fail(l+': missing, unsafe or duplicate Product ID.');seen.add(id);
+ if(!r.name)fail(l+': missing item name.');
+ let status=r.inventory, active=norm(status)==='in stock';if(!status)fail(l+': missing status.');
+ let units=quantity(r.quantity,l),agreed=money(r['agreed price'],l,true),aged=money(r['aged price'],l,true),since=date(r['in stock'],l,true);
+ if(active&&(!since||aged===null&&agreed===null))warnings.push(l+': incomplete age or price data.');
+ 
+ return {id,sku,name:r.name,category:r.category||'Uncategorized',status,active,units,agreed,aged,since,share:percent(r['consignor %'],l)};
+ });
+}
+function resolveItem(name,inv,paid){
+ let exact=inv.filter(x=>norm(x.name)===norm(name));
+ if(paid){
+  let cut=name.lastIndexOf(' - ');
+  if(cut>=0){let n=name.slice(0,cut),s=textId(name.slice(cut+3));let matches=inv.filter(x=>x.sku===s);
+   if(matches.length===1)return {name:n,sku:s,id:matches[0].id,category:matches[0].category,share:matches[0].share,match:'SKU'};
+   // History suffix is normally a SKU. Preserve it, but never assume item-level cost link.
+   return {name:n,sku:s,id:null,category:'Uncategorized',share:null,match:'History SKU unlinked'};
+  }
+ }
+ if(exact.length===1)return {name,sku:exact[0].sku,id:exact[0].id,category:exact[0].category,share:exact[0].share,match:'Exact name'};
+ return {name,sku:null,id:null,category:'Uncategorized',share:null,match:exact.length?'Ambiguous name':'Unlinked'};
+}
+function sales(text,inv,type,warnings){
+ let paid=type==='history', lines=[], adjustments=[], controls=[], grand=null;
+ for(const r of records(text,type)){
+  let label=type+' row '+r._row, item=r.item, t=textId(paid?r.sale:r['sale#']);
+  if(paid&&/^total paid\s*:?$/i.test(item)){if(grand!==null)fail(label+': duplicate grand total.');grand=money(r.sale||r.amount,label);continue;}
+  if(paid&&/^total for payout/i.test(item)){
+   let day=date(r.paid||r.sold,label,true);if(!day){let m=item.match(/\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2}/);if(m)day=date(m[0],label);}
+   if(!day)fail(label+': payout total missing date.');
+   controls.push({day,check:textId(r['check#']),amount:money(r.amount,label)});continue;
+  }
+  if(paid&&!/^\d+$/.test(t)&&/rent|adjustment/i.test(item)){
+   let amount=money(r.amount||r.sold,label);if(r.sold&&r.amount&&r.amount!==r.sold){let soldAdjustment=money(r.sold,label);if(amount===0)amount=soldAdjustment;else if(amount!==soldAdjustment)fail(label+': conflicting adjustment amounts.');}let day=date(r.paid,label);
+   if(amount>=0||!/rent/i.test(item))fail(label+': unsupported non-rent or nonnegative adjustment; review export.');
+   adjustments.push({day,check:textId(r['check#']),amount,description:item});continue;
+  }
+  if(!item||!/^\d+$/.test(t))fail(label+': unrecognized row or non-numeric sale ID.');
+  let match=resolveItem(item,inv,paid);
+  let aged=money(r['aged price'],label),disc=discount(r.discounts,label),gross=aged-disc,vendor=money(r.amount,label);
+  if(gross<0||vendor<0||vendor>gross)fail(label+': unsupported return, negative sale or vendor amount above gross.');
+  if(match.share!==null&&Math.abs(Math.round(gross*match.share)-vendor)>1)warnings.push(label+': current inventory share differs from recorded sale; held actual vendor amount.');
+  if(!match.id)warnings.push(label+': '+match.match+'; cost/category unresolved.');
+  lines.push({...match,transaction:t,sold:date(paid?r.sold:r['sold date'],label),paid:paid?date(r.paid,label):null,check:paid?textId(r['check#']):'',agreed:money(r.agreed,label,true),aged,discount:disc,gross,vendor,fee:gross-vendor});
+ }
+ if(paid){
+  let combined=[...lines.map(x=>({day:x.paid,check:x.check,amount:x.vendor})),...adjustments];
+  for(let c of controls){let same=controls.filter(k=>k.day===c.day);if(same.length>1&&!c.check)fail('Multiple payout totals on '+c.day+' without check number; cannot reconcile.');let actual=sum(combined.filter(x=>x.day===c.day&&(!c.check||x.check===c.check)),x=>x.amount);if(actual!==c.amount)fail('Payout subtotal mismatch for '+c.day+'. Expected '+c.amount+' cents, found '+actual+'.');}
+  if(grand!==null&&grand!==sum(combined,x=>x.amount))fail('Payout grand total does not reconcile.');
+  if(!controls.length||grand===null)warnings.push('Payout history is missing some control totals: reported payments are not fully verified.');
+  if(controls.length&&combined.some(x=>!controls.some(c=>c.day===x.day&&(!c.check||c.check===x.check))))warnings.push('Some payout entries lack batch control totals.');
+ }
+ return {lines,adjustments,controls,grand};
+}
+function normalize(bundle){
+ let {inventory:invText,pending:pendingText,history:historyText,asOf}=bundle;
+ if(!invText||!pendingText||!historyText)fail('Upload all three full exports, including header-only CSVs for empty sections.');
+ asOf=date(asOf,'Snapshot date');
+ const warnings=[],inv=inventory(invText,warnings),pending=sales(pendingText,inv,'pending',warnings),hist=sales(historyText,inv,'history',warnings);
+ function key(x){return [x.transaction,norm(x.name),x.sold,x.gross,x.vendor].join('|');}
+ let histKeys=new Set(hist.lines.map(key));
+ if(pending.lines.some(x=>histKeys.has(key(x))))fail('Pending and paid exports overlap. Export both again at the same time to avoid double counting.');
+ for(const x of [...pending.lines,...hist.lines])if(x.sold>asOf||x.paid&&x.paid>asOf)fail('Sales contain dates later than the selected snapshot date.');
+ if(inv.some(x=>x.since&&x.since>asOf)||hist.adjustments.some(x=>x.day>asOf))fail('Inventory or adjustments contain dates later than the selected snapshot date.');
+ return {schema:1,source:bundle.source||'csv',asOf,inventory:inv,sales:[...hist.lines,...pending.lines],adjustments:hist.adjustments,controls:hist.controls,grand:hist.grand,warnings,importedAt:new Date().toISOString()};
+}
+function metrics(snap,period='all',costs={},expenses={}){
+ if(!snap)return null;
+ const match=d=>period==='all'||d.slice(0,7)===period;
+ let sold=snap.sales.filter(x=>match(x.sold)),paid=snap.sales.filter(x=>x.paid&&match(x.paid)),pending=snap.sales.filter(x=>!x.paid&&match(x.sold)),active=snap.inventory.filter(x=>x.active&&x.units>0);
+ let aged=active.filter(x=>x.since&&dayDiff(snap.asOf,x.since)>180);
+ let known=sold.filter(x=>x.id&&Number.isSafeInteger(costs[x.id])&&costs[x.id]>=0);
+ let rent=snap.adjustments.filter(x=>match(x.day)),other=Object.entries(expenses).filter(([k,v])=>match(k)&&Number.isSafeInteger(v)&&v>=0).reduce((a,[,v])=>a+v,0);
+ let recordedRent=-sum(rent,x=>x.amount);
+ let vendor=sum(sold,x=>x.vendor),knownCost=sum(known,x=>costs[x.id]),unknown=sold.length-known.length;
+ // Sales by sale date, rent by payout date: stated period basis; not statutory accrual profit.
+ let categories=Object.create(null);for(let x of sold){let c=categories[x.category]??={gross:0,vendor:0,count:0};c.gross+=x.gross;c.vendor+=x.vendor;c.count++;}
+ let months=Object.create(null);for(let x of snap.sales){let m=x.sold.slice(0,7);months[m]??={gross:0,vendor:0};months[m].gross+=x.gross;months[m].vendor+=x.vendor;}
+ return {gross:sum(sold,x=>x.gross),vendor,fees:sum(sold,x=>x.fee),soldCount:sold.length,pending:sum(pending,x=>x.vendor),paidNet:sum(paid,x=>x.vendor)+sum(rent,x=>x.amount),rent:recordedRent,other,knownCost,unknown,knownCount:known.length,afterRecordedCosts:vendor-recordedRent-other-knownCost,active:active.length,units:sum(active,x=>x.units),retail:sum(active,x=>(x.aged??x.agreed??0)*x.units),oldUnits:sum(aged,x=>x.units),oldValue:sum(aged,x=>(x.aged??x.agreed??0)*x.units),categories,months};
+}
+class CsvSource{async fetchBundle(files,asOf){return {source:'csv',asOf,inventory:await files.inventory.text(),pending:await files.pending.text(),history:await files.history.text()};}}
+class RicochetSource{
+ constructor(bridge=null){this.bridge=bridge;this.status=bridge?'desktop-connector':'disabled';}
+ async fetchBundle(credentials){if(!this.bridge)fail('Ricochet automatic connection is disabled in this app mode.');const result=await this.bridge.sync(credentials);if(result?.error)fail(result.error);if(!result?.bundle||!result.accountKey)fail('The desktop connector returned an invalid response.');return result;}
+}
+// In-process test provider. Fictional vendor exports only; no real Ricochet origin or credentials.
+class SandboxSource{
+ constructor(snapshots,state={}){
+  if(!Array.isArray(snapshots)||snapshots.length<1)fail('Sandbox needs fixture snapshots.');
+  this.snapshots=snapshots;
+  this.state={status:['disconnected','connected','expired'].includes(state.status)?state.status:'disconnected',next:Number.isInteger(state.next)&&state.next>=0?Math.min(state.next,snapshots.length-1):0,lastSync:state.lastSync||null,lastError:state.lastError||null};
+ }
+ async connect(){
+  this.state.status='connected';this.state.lastError=null;
+  return {provider:'Ricochet Go sandbox',vendor:'Fictional test booth',scope:'read-only test exports'};
+ }
+ disconnect(){this.state.status='disconnected';this.state.lastError=null;}
+ expire(){if(this.state.status!=='connected')fail('Connect the test account first.');this.state.status='expired';this.state.lastError='Test authorization expired. Reconnect to resume syncing.';}
+ async fetchBundle({invalid=false}={}){
+  if(this.state.status!=='connected'){this.state.lastError='Test account is not connected. Reconnect to continue.';fail(this.state.lastError);}
+  let fixture=this.snapshots[this.state.next];
+  return {...fixture,source:'sandbox',...(invalid?{history:fixture.history.replace(/Total Paid:[^\n]*/i,'Total Paid:,999999.99,,,,,,,,')}: {})};
+ }
+ accept(){this.state.lastSync=new Date().toISOString();this.state.next=Math.min(this.state.next+1,this.snapshots.length-1);this.state.lastError=null;}
+ reject(err){this.state.lastError=String(err?.message||err);}
+ async sync(options={}){try{let raw=await this.fetchBundle(options);let snap=normalize(raw);this.accept();return snap;}catch(err){this.reject(err);throw err;}}
+}
+return {csv,records,money,date,normalize,metrics,dayDiff,CsvSource,RicochetSource,SandboxSource,required};
+});
+</script><script>const DEMO={"inventory":"Product ID,SKU,Name,Category,Collections,Brand,Split / Cost,Agreed Price,Aged Price,Tax Rate,Short description,Online Description,Consignor,Department,In stock,Quantity,Inventory,Consignor %\n0001,00001,\"Brass table lamp\",Lighting,,,,45,45,,,,Demo,,06/01/2026,1,In Stock,85%\n0002,00002,\"Ceramic blue vase\",Decor,,,,28,28,,,,Demo,,10/10/2026,1,Sold,85%\n0003,00003,\"Vintage serving tray\",Kitchen,,,,20,20,,,,Demo,,07/15/2026,1,Sold,85%\n0004,00004,\"Oak side table\",Furniture,,,,95,85,,,,Demo,,05/10/2026,1,In Stock,85%\n0005,00005,\"Glass paperweight\",Decor,,,,18,18,,,,Demo,,12/03/2026,3,In Stock,85%\n0006,00006,\"Framed landscape\",Art,,,,55,55,,,,Demo,,11/12/2026,1,Sold,85%\n0007,00007,\"Vintage tea tin\",Kitchen,,,,15,15,,,,Demo,,12/01/2026,1,Sold,85%\n0008,00008,\"Stoneware bowl\",Kitchen,,,,32,32,,,,Demo,,11/05/2026,2,In Stock,85%\n","pending":"Item,Sale#,Agreed,Cost/Split,Aged Price,Discounts,Sold Date,Amount\nFramed landscape,101,55,85%,55,Sale: 5.00,12/28/2026,42.50\nVintage tea tin,101,15,85%,15,,12/28/2026,12.75\n","history":"Item,Sale,Agreed,Cost/Split,Aged Price,Discounts,Paid,Sold,Amount,Check#\nCeramic blue vase - 00002,99,28,85%,28,,12/26/2026,12/12/2026,23.80,204\nVintage serving tray - 00003,99,20,85%,20,,12/26/2026,12/12/2026,17.00,204\nRent adjustment,,,,,,12/26/2026,-10.00,,204\nTotal for payout,,,,,,12/26/2026,,30.80,204\nTotal Paid:,30.80,,,,,,,,\n"};const SANDBOX_NEXT={"inventory":"Product ID,SKU,Name,Category,Collections,Brand,Split / Cost,Agreed Price,Aged Price,Tax Rate,Short description,Online Description,Consignor,Department,In stock,Quantity,Inventory,Consignor %\n0001,00001,\"Brass table lamp\",Lighting,,,,45,45,,,,Demo,,06/01/2026,1,Sold,85%\n0002,00002,\"Ceramic blue vase\",Decor,,,,28,28,,,,Demo,,10/10/2026,1,Sold,85%\n0003,00003,\"Vintage serving tray\",Kitchen,,,,20,20,,,,Demo,,07/15/2026,1,Sold,85%\n0004,00004,\"Oak side table\",Furniture,,,,95,85,,,,Demo,,05/10/2026,1,In Stock,85%\n0005,00005,\"Glass paperweight\",Decor,,,,18,18,,,,Demo,,12/03/2026,3,In Stock,85%\n0006,00006,\"Framed landscape\",Art,,,,55,55,,,,Demo,,11/12/2026,1,Sold,85%\n0007,00007,\"Vintage tea tin\",Kitchen,,,,15,15,,,,Demo,,12/01/2026,1,Sold,85%\n0008,00008,\"Stoneware bowl\",Kitchen,,,,32,32,,,,Demo,,11/05/2026,2,In Stock,85%\n0009,00009,\"Porcelain dish\",Kitchen,,,,25,25,,,,Demo,,12/30/2026,1,In Stock,85%\n","pending":"Item,Sale#,Agreed,Cost/Split,Aged Price,Discounts,Sold Date,Amount\nVintage tea tin,101,15,85%,15,,12/28/2026,12.75\nBrass table lamp,102,45,85%,45,,12/30/2026,38.25\n","history":"Item,Sale,Agreed,Cost/Split,Aged Price,Discounts,Paid,Sold,Amount,Check#\nCeramic blue vase - 00002,99,28,85%,28,,12/26/2026,12/12/2026,23.80,204\nVintage serving tray - 00003,99,20,85%,20,,12/26/2026,12/12/2026,17.00,204\nRent adjustment,,,,,,12/26/2026,-10.00,,204\nTotal for payout,,,,,,12/26/2026,,30.80,204\nFramed landscape - 00006,101,55,85%,55,Sale: 5.00,12/30/2026,12/28/2026,42.50,205\nTotal for payout,,,,,,12/30/2026,,42.50,205\nTotal Paid:,73.30,,,,,,,,\n"};</script><script>'use strict';
+const E=BoothEngine,$=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>v==null?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v/100);
+const num=v=>(v??0).toLocaleString('en-US');const shortDate=v=>v?new Date(v+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const STORE='booth-ledger-local-v1';
+const fresh=()=>({schema:1,snap:null,costs:{},expenses:{},receipts:{},booth:'My booth'});
+let real=fresh(),storageError='';
+try{const raw=localStorage.getItem(STORE);if(raw){const parsed=JSON.parse(raw);if(parsed.schema!==1)throw Error('Unknown storage format');real={...fresh(),...parsed};}}catch(err){storageError='Local storage unavailable or unreadable. Imports will remain in memory only until this page closes.';}
+const sample={...fresh(),booth:'Sample booth',snap:E.normalize({...DEMO,asOf:'2026-12-29',source:'demo'}),costs:{'0002':900,'0003':400,'0006':1800},expenses:{'2026-12':500}};
+const bridge=typeof window!=='undefined'?window.boothConnector:null;
+let liveEnabled=false,liveCanEnable=false,liveBusy=false,liveError='',liveDraft={mall:'',username:''};
+async function initConnector(){if(!bridge)return;try{let status=await bridge.status();liveEnabled=!!status.enabled;liveCanEnable=!!status.canEnable&&typeof bridge.enable==='function';}catch{liveEnabled=false;liveCanEnable=false;}if(view==='Data sources')render();}
+function mallCode(value){
+ const input=String(value??'').trim().toLowerCase(),suffix='.ricoconsign.com';
+ const clean=/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+ if(clean.test(input))return input;
+ const host=input.replace(/^https:\/\//,'').replace(/\/(?:login\/?)?$/,'');
+ const slug=host.endsWith(suffix)?host.slice(0,-suffix.length):'';
+ if(clean.test(slug))return slug;
+ throw Error('Enter your mall code or its HTTPS Ricochet login address.');
+}
+function livePanel(){
+ if(!liveEnabled&&!liveCanEnable)return '<section class="panel"><h2>Ricochet Go connection</h2><p class="sub">Direct connection is unavailable in this version. Upload your Ricochet CSV exports below.</p></section>';
+ return '<section class="panel"><h2>Ricochet Go connection</h2><p class="sub">Sign in to your vendor account and import Inventory, pending payouts and full payout history. Your password is used for this sync only and is not saved.</p><form id="live-form"><div class="fieldrow"><div><label for="live-mall">Mall code or portal address</label><input id="live-mall" required maxlength="128" placeholder="yourmall" value="'+esc(liveDraft.mall||real.mall||'')+'"><div class="small">Your mall code, or its .ricoconsign.com login address</div></div></div><div class="fieldrow"><div><label for="live-user">Ricochet username or email</label><input id="live-user" required maxlength="254" autocomplete="username" value="'+esc(liveDraft.username)+'"></div><div><label for="live-password">Ricochet password</label><input id="live-password" type="password" required maxlength="1024" autocomplete="current-password"></div></div><button class="btn primary" type="submit"'+(liveBusy?' disabled':'')+'>'+(liveBusy?'Syncing…':'Sign in & sync')+'</button><div id="live-msg" role="status" class="'+(liveError?'error':'')+'">'+esc(liveError)+'</div></form><p class="metric-bottom">Read-only import. Re-enter your credentials to sync again. No background service or remote storage.</p></section>';
+}
+async function liveSync(form){
+ if((!liveEnabled&&!liveCanEnable)||liveBusy)return;
+ const message=$('#live-msg'),button=form.querySelector('[type=submit]'),passwordField=$('#live-password');
+ const snapshotAtStart=real.snap,mallInput=$('#live-mall').value.trim(),username=$('#live-user').value.trim();
+ let mall=mallInput;
+ let credentials={mall,username,password:passwordField.value},enabledForSync=false;liveDraft={mall,username};
+ passwordField.value='';liveBusy=true;button.disabled=true;button.textContent='Syncing…';liveError='';message.textContent='Signing in and downloading all three exports…';
+ try{
+  mall=mallCode(mallInput);credentials.mall=mall;liveDraft.mall=mall;
+  if(!username||!credentials.password||!mall)throw Error('Enter all connection fields.');
+  if(real.snap&&!real.accountKey&&!confirm('Link the imported booth to this Ricochet account? Confirm this is the same booth before retaining recorded costs.'))throw Error('Sync canceled.');
+  if(!liveEnabled&&liveCanEnable){enabledForSync=true;let status=await bridge.enable();liveEnabled=!!status.enabled;if(!liveEnabled)throw Error('Direct connection is not available.');}
+  const result=await new E.RicochetSource(bridge).fetchBundle(credentials),snap=E.normalize(result.bundle);
+  if(real.snap!==snapshotAtStart)throw Error('The saved snapshot changed during the sync.');
+  if(real.accountKey&&result.accountKey!==real.accountKey)throw Error('This is a different Ricochet account. Clear local data before switching accounts.');
+  if(real.snap&&snap.asOf<real.snap.asOf&&!confirm('The export is older than the saved snapshot. Replace it anyway?'))throw Error('Sync canceled.');
+  demo=false;let saved=commit({...real,mall,accountKey:result.accountKey,snap});period='all';view='Dashboard';notice='Ricochet sync completed: '+snap.inventory.length+' inventory records and '+snap.sales.length+' sale lines. '+(saved?'Saved on this device.':'Held in memory only.');
+ }catch(err){liveError=String(err.message)+' Existing snapshot unchanged.';}
+ finally{credentials.password='';if(enabledForSync){try{await bridge.disable();liveEnabled=false;}catch{liveEnabled=false;}}liveBusy=false;render();}
+}
+
+let demo=false,view='Dashboard',period='all',filter='',mode='all',sort='age',notice='';
+const data=()=>demo?sample:real;
+function commit(next){if(demo){Object.assign(sample,next);return true;}try{localStorage.setItem(STORE,JSON.stringify(next));real=next;return true;}catch(e){real=next;storageError='Local storage write failed. Current changes are held in memory only; closing or reloading will lose these changes.';return false;}}
+function header(title,subtitle){let s=data().snap;return '<header><div><h1>'+esc(title)+'</h1><p class="sub">'+esc(subtitle)+'</p></div><div class="status"><span class="dot '+(demo||!s?'warn':'')+'"></span>'+esc(demo?'Sample data':s?'Snapshot '+shortDate(s.asOf):'No snapshot')+'</div></header>'+(storageError?'<div class="banner">'+esc(storageError)+'</div>':'')+(notice?'<div class="banner green">'+esc(notice)+'</div>':'')+(demo?'<div class="banner"><strong>Sample dashboard.</strong> These figures are fictional. Connect your account or upload CSVs to view your own booth.</div>':'');}
+function card(label,value,hint){return '<div class="kpi"><div class="label">'+esc(label)+'</div><div class="value">'+esc(value)+'</div><div class="hint">'+esc(hint)+'</div></div>';}
+function ledger(label,value,cls=''){return '<div class="ledger"><span>'+esc(label)+'</span><strong class="'+cls+'">'+esc(value)+'</strong></div>';}
+function dates(s){return [...new Set([...s.sales.map(x=>x.sold.slice(0,7)),...s.sales.filter(x=>x.paid).map(x=>x.paid.slice(0,7)),...s.adjustments.map(x=>x.day.slice(0,7)),...Object.keys(data().expenses)])].sort().reverse();}
+function periodSelect(s){return '<label for="period" style="margin:0">Reporting period <select id="period"><option value="all" '+(period==='all'?'selected':'')+'>All recorded sales</option>'+dates(s).map(m=>'<option value="'+esc(m)+'" '+(m===period?'selected':'')+'>'+esc(new Date(m+'-15T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}))+'</option>').join('')+'</select></label>';}
+function table(headers,rows){return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+ (rows.length?rows.map(c=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'" class="empty">No records match.</td></tr>')+'</tbody></table></div>';}
+function dashboard(){let s=data().snap;if(!s)return header('Dashboard','Your booth at a glance')+'<div class="panel"><h2>Start with your sales and inventory</h2><p class="sub">Connect your Ricochet Go account or upload your exports to get started.</p><button class="btn primary" data-go="Data sources" style="margin-top:15px">Connect or import data</button><button class="btn" id="use-demo" style="margin-top:15px;margin-left:8px">View sample dashboard</button></div>';
+ let m=E.metrics(s,period,data().costs,data().expenses),months=Object.entries(m.months).sort((a,b)=>a[0].localeCompare(b[0])).slice(-8),max=Math.max(1,...months.map(([,v])=>v.gross));
+ let bars=months.map(([k,v])=>'<div class="bar-row"><span>'+esc(k)+'</span><div class="bar-track"><div class="bar" style="width:'+Math.max(0,Math.min(100,100*v.gross/max))+'%"></div></div><b>'+usd(v.gross)+'</b></div>').join('');
+ let categories=Object.entries(m.categories).sort((a,b)=>b[1].gross-a[1].gross).slice(0,5);
+ return header('Dashboard',data().booth+' · Vendor performance')+'<div class="toolbar">'+periodSelect(s)+'<button class="btn primary" data-go="Data sources">Import fresh data</button></div><div class="kpis">'+card('Gross sales',usd(m.gross),num(m.soldCount)+' merchandise sale lines')+card('Vendor earnings',usd(m.vendor),'After recorded mall share')+card('Unpaid earnings',usd(m.pending),'Pending sales in selected period')+card('In-stock retail value',usd(m.retail),num(m.units)+' units · current snapshot')+'</div><div class="two"><section class="panel"><div class="panel-head"><div><h2>Monthly sales</h2><div class="small">Gross, by sale date · latest 8 months</div></div></div>'+(bars||'<p class="empty">No sales</p>')+'</section><section class="panel"><div class="panel-head"><div><h2>Recorded earnings breakdown</h2><div class="small">Sales by sold date; rent by payout date</div></div></div>'+ledger('Vendor earnings',usd(m.vendor))+ledger('Recorded rent deductions','−'+usd(m.rent))+ledger('Recorded item costs','−'+usd(m.knownCost))+ledger('Other recorded expenses','−'+usd(m.other))+ledger('Remaining after recorded costs',usd(m.afterRecordedCosts))+'<p class="metric-bottom">Not verified net profit. '+m.unknown+' of '+m.soldCount+' sales have unknown unit costs. Unrecorded expenses may also be missing.</p></section></div><div class="two"><section class="panel"><h2>Inventory movement</h2>'+ledger('Active listings',num(m.active))+ledger('Units older than 180 days',num(m.oldUnits))+ledger('Retail value older than 180 days',usd(m.oldValue))+'<div class="metric-bottom">Age is measured from the inventory date to the selected snapshot date.</div></section><section class="panel"><h2>Top sales categories</h2>'+(categories.length?categories.map(([name,v])=>ledger(name+' · '+v.count+' lines',usd(v.gross))).join(''):'<p class="empty">No sales</p>')+'</section></div>'+(s.warnings.length?'<section class="panel"><h2>Import review</h2><details class="details"><summary>'+s.warnings.length+' observations</summary><ul>'+s.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></details></section>':'');
+}
+function inventory(){let s=data().snap;if(!s)return dashboard();let q=filter.toLowerCase(),rows=s.inventory.filter(x=>(mode==='all'||mode==='active'&&x.active||mode==='old'&&x.active&&x.since&&E.dayDiff(s.asOf,x.since)>180||mode==='unknown'&&data().costs[x.id]==null)&&[x.name,x.sku,x.category].some(v=>String(v??'').toLowerCase().includes(q)));if(sort==='age')rows.sort((a,b)=>(a.since||'9999').localeCompare(b.since||'9999'));else rows.sort((a,b)=>a.name.localeCompare(b.name));
+ let sliced=rows.slice(0,250);
+ return header('Inventory','Review stock, aging and purchase costs.')+'<div class="toolbar"><div class="actions"><input type="search" id="filter" placeholder="Search items, SKUs or categories" value="'+esc(filter)+'"><select id="mode"><option value="all">All items</option><option value="active" '+(mode==='active'?'selected':'')+'>In stock</option><option value="old" '+(mode==='old'?'selected':'')+'>Older than 180 days</option><option value="unknown" '+(mode==='unknown'?'selected':'')+'>Unknown cost</option></select><select id="sort"><option value="age">Oldest first</option><option value="name" '+(sort==='name'?'selected':'')+'>Name</option></select></div><span class="small">'+num(rows.length)+' records · showing up to 250</span></div><div class="panel"><h2>Inventory records</h2><p class="small">Enter unit purchase cost where known; blank means unknown. Imported stock and prices are read-only.</p>'+table(['Item','SKU','Category','Status','Qty','Price','Age','Unit cost'],sliced.map(x=>[esc(x.name),esc(x.sku||'—'),esc(x.category),'<span class="pill '+(!x.active?'pending':'')+'">'+esc(x.status)+'</span>',num(x.units),usd(x.aged??x.agreed),x.since?num(E.dayDiff(s.asOf,x.since))+'d':'—','<input class="money-input unitcost" type="number" min="0" step=".01" aria-label="Unit purchase cost for '+esc(x.name)+'" data-id="'+esc(x.id)+'" value="'+(data().costs[x.id]!=null?data().costs[x.id]/100:'')+'" placeholder="Unknown">']))+'</div>';
+}
+function sales(){let s=data().snap;if(!s)return dashboard();let rows=s.sales.filter(x=>(period==='all'||x.sold.startsWith(period))&&[x.name,x.transaction,x.sku].some(v=>String(v??'').toLowerCase().includes(filter.toLowerCase()))).sort((a,b)=>b.sold.localeCompare(a.sold));return header('Sales','Merchandise lines from both payout exports.')+'<div class="toolbar">'+periodSelect(s)+'<input type="search" id="filter" placeholder="Search item or transaction" value="'+esc(filter)+'"></div><div class="panel"><h2>Sales history</h2><p class="small">'+rows.length+' matching rows · showing up to 250; a transaction can contain multiple items.</p>'+table(['Sold','Transaction','Item','SKU','Gross','Vendor earnings','Status'],rows.slice(0,250).map(x=>[esc(x.sold),esc(x.transaction),esc(x.name),esc(x.sku||'Unresolved'),usd(x.gross),usd(x.vendor),'<span class="pill '+(x.paid?'':'pending')+'">'+(x.paid?'Paid in report':'Pending')+'</span>']))+'</div>';}
+function payouts(){let s=data().snap;if(!s)return dashboard();let m=E.metrics(s,period,data().costs,data().expenses);let rows=s.controls.filter(x=>period==='all'||x.day.startsWith(period)),dateStr=data().snap.asOf.slice(0,7);return header('Payouts & costs','Compare reported payments with amounts received.')+'<div class="toolbar">'+periodSelect(s)+'</div><div class="kpis">'+card('Reported net paid',usd(m.paidNet),'Payout date basis, after recorded rent')+card('Pending earnings',usd(m.pending),'Sale date basis')+card('Rent deducted',usd(m.rent),'Recorded payout adjustments')+card('Cost coverage',m.knownCount+' / '+m.soldCount,'Sales with known unit cost')+'</div><div class="panel"><h2>Payout reconciliation</h2><p class="small">Actual received amount is entered manually. A difference is a review flag, not proof of underpayment.</p>'+table(['Date','Check #','Reported payout','Actually received','Difference'],rows.map(x=>{let key=x.day+'|'+x.check,actual=data().receipts[key];return [esc(x.day),esc(x.check||'—'),usd(x.amount),'<input type="number" min="0" step=".01" class="money-input receipt" aria-label="Actual amount for '+esc(x.day)+'" data-id="'+esc(key)+'" value="'+(actual==null?'':actual/100)+'" placeholder="Unknown">',actual==null?'Not checked':usd(actual-x.amount)];}))+'</div><div class="spacer"></div><div class="panel"><h2>Other monthly expenses</h2><p class="small">Do not enter rent or mall commissions here if already included in the exports.</p><form id="expense-form" class="fieldrow"><div><label for="exp-month">Month</label><input type="month" required id="exp-month" value="'+esc(period==='all'?dateStr:period)+'"></div><div><label for="exp-amount">Total other expenses</label><input type="number" min="0" step=".01" required id="exp-amount" placeholder="0.00"></div><button class="btn primary">Save expense total</button></form>'+table(['Month','Recorded expense'],Object.entries(data().expenses).sort().reverse().map(([k,v])=>[esc(k),usd(v)]))+'</div>';}
+function sources(){return header('Data sources','Connect your vendor account or import CSV files.') +livePanel()+'<div class="spacer"></div><section class="panel"><h2>Upload Ricochet CSV exports</h2><p class="small">Download all three full exports at approximately the same time. Uploading replaces the previous imported snapshot, not your manually recorded costs for this booth.</p><form id="import-form"><div class="import-grid"><div class="upload-row"><div><h3>Inventory</h3><p class="small">Inventory → More → Export</p></div><input required type="file" accept=".csv,text/csv" id="file-inventory" aria-label="Inventory CSV"></div><div class="upload-row"><div><h3>Pending payouts</h3><p class="small">Payout → Export</p></div><input required type="file" accept=".csv,text/csv" id="file-pending" aria-label="Pending payout CSV"></div><div class="upload-row"><div><h3>Full payout history</h3><p class="small">Payout History → Export</p></div><input required type="file" accept=".csv,text/csv" id="file-history" aria-label="Payout history CSV"></div></div><div class="fieldrow"><div><label for="booth">Booth name (local label, optional)</label><input id="booth" maxlength="80" value="'+esc(real.booth)+'"></div><div><label for="snapshot">Export snapshot date</label><input id="snapshot" type="date" required value="'+esc(today())+'"></div></div><button class="btn primary" type="submit">Validate & import all files</button><div id="import-msg" role="status"></div></form></section><div class="spacer"></div><section class="panel"><h2>Local data</h2><p class="small">Your imported records and recorded costs stay on this device. Clearing local data removes them.</p><div class="actions" style="margin-top:13px"><button class="btn" id="use-demo">View sample dashboard</button>'+(real.snap?'<button class="btn" id="use-real">View imported booth</button><button class="btn danger" id="clear-data">Clear local booth data</button>':'')+'</div></section>';}
+function render(){document.querySelector('.nav').innerHTML=['Dashboard','Inventory','Sales','Payouts & costs','Data sources'].map(v=>'<button data-go="'+v+'" class="'+(view===v?'active':'')+'" '+(view===v?'aria-current="page"':'')+'>'+v+'</button>').join('');$('#main').innerHTML=({Dashboard:dashboard,Inventory:inventory,Sales:sales,'Payouts & costs':payouts,'Data sources':sources}[view])();}
+function go(v){view=v;filter='';notice='';render();window.scrollTo(0,0);}
+document.addEventListener('click',async e=>{let b=e.target.closest('[data-go]');if(b)go(b.dataset.go);else if(e.target.id==='use-demo'){demo=true;period='all';go('Dashboard');}else if(e.target.id==='use-real'){demo=false;period='all';go('Dashboard');}else if(e.target.id==='clear-data'&&liveBusy){alert('Wait for the active Ricochet sync to finish.');}else if(e.target.id==='clear-data'&&confirm('Clear all locally imported booth records and manual costs?')){demo=false;commit(fresh());period='all';go('Data sources');}});
+document.addEventListener('change',e=>{let el=e.target;if(el.id==='period'){period=el.value;render();}else if(el.id==='mode'){mode=el.value;render();}else if(el.id==='sort'){sort=el.value;render();}else if(el.id==='filter'){filter=el.value;render();}else if(el.classList.contains('unitcost')||el.classList.contains('receipt')){
+ let field=el.classList.contains('unitcost')?'costs':'receipts',next={...data(),[field]:{...data()[field]}};try{if(!el.value)delete next[field][el.dataset.id];else {let value=E.money(el.value,'Amount');if(value<0)throw Error('Amount cannot be negative');next[field][el.dataset.id]=value;}commit(next);notice='Recorded locally.';render();}catch(err){el.setCustomValidity(err.message);el.reportValidity();el.setCustomValidity('');}
+}});
+document.addEventListener('keydown',e=>{if(e.target.id==='filter'&&e.key==='Enter'){filter=e.target.value;render();}});
+document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==='live-form'){await liveSync(e.target);return;}if(e.target.id==='expense-form'){try{let a=E.money($('#exp-amount').value,'Expense');if(a<0)throw Error('Negative expense');let next={...data(),expenses:{...data().expenses,[$('#exp-month').value]:a}};commit(next);notice='Expense recorded.';render();}catch(err){alert(err.message);}return;}
+ if(e.target.id==='import-form'){if(liveBusy){alert('Wait for the active Ricochet sync to finish.');return;}let msg=$('#import-msg'),btn=e.target.querySelector('[type=submit]');btn.disabled=true;msg.textContent='Validating exports…';try{
+ let files={inventory:$('#file-inventory').files[0],pending:$('#file-pending').files[0],history:$('#file-history').files[0]};
+ if(Object.values(files).some(f=>!f||f.size>20*1024*1024))throw Error('Each export must be selected and smaller than 20 MB.');
+ let booth=$('#booth').value.trim()||real.booth;
+ if(real.snap&&booth!==real.booth)throw Error('This prototype stores one booth only. Clear local data before switching to another booth.');
+ let bundle=await new E.CsvSource().fetchBundle(files,$('#snapshot').value),snap=E.normalize(bundle);
+ if(real.snap&&snap.asOf<real.snap.asOf&&!confirm('The selected export date is older than your saved snapshot. Replace it anyway?'))throw Error('Import canceled; existing snapshot preserved.');
+ demo=false;let saved=commit({...real,booth,snap});period='all';view='Dashboard';notice='Imported '+snap.inventory.length+' inventory records and '+snap.sales.length+' sale lines. '+(saved?'Saved on this device.':'Held in memory only.');render();
+ }catch(err){msg.className='error';msg.textContent=err.message+' Existing snapshot unchanged.';btn.disabled=false;}}
+});
+render();
+initConnector();
+</script></body></html>
