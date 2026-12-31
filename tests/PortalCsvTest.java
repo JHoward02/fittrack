@@ -24,6 +24,15 @@ public final class PortalCsvTest {
             check(PortalCsv.decode(utf16).equals(text));
             check(PortalCsv.decode(text.getBytes(StandardCharsets.UTF_8)).equals(text));
         }
+        String pending=Files.readString(Path.of("fixtures/pending.csv"),StandardCharsets.UTF_8);
+        StringBuilder url=new StringBuilder("data:text/csv;charset=utf-8,");
+        for(byte b:pending.getBytes(StandardCharsets.UTF_8))url.append(String.format("%%%02X",b&255));
+        check(PortalCsv.decodeDataUrl(url.toString()).equals(pending));
+        check(PortalCsv.decodeDataUrl("data:application/vnd.ms-excel;base64,"+java.util.Base64.getEncoder().encodeToString(pending.getBytes(StandardCharsets.UTF_8))).equals(pending));
+        check(PortalCsv.decodeDataUrl("data:text/csv;base64,"+java.util.Base64.getEncoder().encodeToString(pending.getBytes(StandardCharsets.UTF_16))).equals(pending));
+        for(String invalid:new String[]{"data:text/html,abc","data:text/csv,%ZZ","https://example.invalid/file","data:text/csv;base64,!!","data:text/csv,"}){
+            boolean bad=false;try{PortalCsv.decodeDataUrl(invalid);}catch(Exception e){bad=true;}check(bad);
+        }
         boolean rejected=false;
         try{PortalCsv.decode(new byte[]{(byte)0xff,0,(byte)0xff});}catch(Exception ex){rejected=true;}
         check(rejected);

@@ -6,16 +6,16 @@ android {
         applicationId 'com.boothledger.app'
         minSdk 26
         targetSdk 34
-        versionCode 9
-        versionName '0.9.0'
+        versionCode 10
+        versionName '0.10.0'
         manifestPlaceholders = [appLabel: 'Booth Ledger']
     }
     buildFeatures { buildConfig true }
     buildTypes {
         debug {
             versionNameSuffix '-dev'
-            applicationIdSuffix '.v09'
-            manifestPlaceholders = [appLabel: 'Booth Ledger 0.9']
+            applicationIdSuffix '.v10'
+            manifestPlaceholders = [appLabel: 'Booth Ledger 0.10']
             buildConfigField 'boolean', 'DEVELOPMENT_CONNECTOR', 'true'
         }
         release {

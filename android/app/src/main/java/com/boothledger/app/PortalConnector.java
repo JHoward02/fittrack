@@ -56,7 +56,9 @@ final class PortalConnector {
     private Button manualButton;
     private final Runnable tickTask=this::tick;
     private int stage;
-    private long deadline;
+    private long deadline, reportOpenedAt, exportClickedAt;
+    private int exportAttempts, captureCandidates;
+    private boolean retryAttempted, nativeDownloadSeen;
     private String inventory, pending, history;
     private StringBuilder chunks;
     private int offset;
@@ -237,6 +239,7 @@ final class PortalConnector {
                     "awaiting-download".equals(reason)?"waiting for a CSV download":
                     "reading-download".equals(reason)?"reading the generated CSV":
                     "capture-not-armed".equals(reason)?"preparing CSV capture":
+                    "report-loading".equals(reason)?"waiting for the report to finish loading":
                     "control-not-found".equals(reason)?"expected control not found or ambiguous":"waiting for portal controls";
             } else loadingStatus="portal controls available";
             callback.complete(value);renderProgress();
@@ -244,18 +247,30 @@ final class PortalConnector {
     }
     private void click(String name) {
         eval("window.__boothPortal.click("+q(name)+")",value->{
-            if("ok".equals(value.optString("state")))next();else schedule();
+            if("ok".equals(value.optString("state"))){
+                if(stage==5||stage==8)reportOpenedAt=SystemClock.elapsedRealtime();
+                next();
+            }else schedule();
         });
     }
     private void startExport() {
         final int startingStage=stage;
         if(downloadFailure!=null){fail(exportName()+": "+downloadFailure);return;}
         if(downloadInProgress){next();return;}
+        // The SPA may still expose the previous report's Export button immediately
+        // after navigating to Payout or Payout History.
+        if((stage==6||stage==9)&&SystemClock.elapsedRealtime()-reportOpenedAt<1800){
+            loadingStatus="allowing the new report to load";renderProgress();schedule();return;
+        }
         // Arm once per expected report and perform the click atomically. Retain pending
         // capture state across retries rather than discarding an asynchronous download.
         eval("window.__boothPortal.clickExport("+q(ticket())+")",clicked->{
             if(stage!=startingStage)return;
-            if("ok".equals(clicked.optString("state")) || downloadInProgress)next();
+            if("ok".equals(clicked.optString("state")) || downloadInProgress){
+                exportClickedAt=SystemClock.elapsedRealtime();
+                exportAttempts=Math.max(exportAttempts,clicked.optInt("attempts",1));
+                next();
+            }
             else schedule();
         });
     }
@@ -264,7 +279,9 @@ final class PortalConnector {
         if(SystemClock.elapsedRealtime()>deadline) {
             if(evaluating){fail("Portal stopped responding while "+phase()+".");return;}
             if(!assisted&&stage>=1&&stage<11){beginAssisted();return;}
-            fail("Could not complete "+phase()+" ("+loadingStatus+").");return;
+            String detail=stage>=2&&stage<11?"; "+exportAttempts+" automatic Export click(s), "+captureCandidates+" generated file candidate(s), "+
+                (nativeDownloadSeen?"browser download detected":"no browser download event"):"";
+            fail("Could not complete "+phase()+" ("+loadingStatus+detail+")."+(assisted&&!assistCause.isEmpty()?" "+assistCause:""));return;
         }
         if(evaluating){schedule();return;}
         if(manualRequested&&!assisted&&stage>=1&&stage<11){beginAssisted();return;}
@@ -290,6 +307,8 @@ final class PortalConnector {
     private boolean exportStage() { return stage==3||stage==4||stage==6||stage==7||stage==9||stage==10; }
     private void onDownload(String url,String agent,String disposition,String mime,long length) {
         if(finished || !exportStage() || downloadInProgress)return;
+        if(web==null||navigation.evaluate(web.getUrl())!=PortalNavigation.Decision.READY)return;
+        nativeDownloadSeen=true;
         if(length>MAX){downloadFailure="An export exceeded the 20 MB limit.";return;}
         if(url!=null && url.startsWith("blob:")) {
             String underlying=url.substring(5);
@@ -300,13 +319,14 @@ final class PortalConnector {
             else eval("window.__boothPortal.blob("+q(url)+")",v->{});
             return;
         }
-        if(!allowed(url)){downloadFailure="The export came from outside the selected mall.";return;}
+        boolean inline=url!=null&&url.startsWith("data:");
+        if(!inline&&!allowed(url)){downloadFailure="The export came from outside the selected mall.";return;}
         downloadInProgress=true;manualReady=false;loadingStatus="downloading CSV";renderProgress();
         String referer=web.getUrl();
         final int exportGroup=exportGroup();
         io.submit(()->{
             String value=null,error=null;
-            try{value=fetch(url,agent,referer,disposition,mime);}catch(Exception ex){error="A CSV download failed or was invalid.";}
+            try{value=inline?PortalCsv.decodeDataUrl(url):fetch(url,agent,referer,disposition,mime);}catch(Exception ex){error="A CSV download failed or was invalid.";}
             final String data=value,problem=error;
             main.post(()->{
                 if(finished||!exportStage()||exportGroup()!=exportGroup)return;
@@ -353,9 +373,24 @@ final class PortalConnector {
         if(downloadFailure!=null){fail(exportName()+": "+downloadFailure);return;}
         if(downloadInProgress){manualReady=false;renderProgress();schedule();return;}
         final int waitingStage=stage;
-        eval("(window.__boothPortal.ensureArmed("+q(ticket())+"),window.__boothPortal.read("+offset+"))",value->{
+        String recovery=exportClickedAt>0&&SystemClock.elapsedRealtime()-exportClickedAt>=2000
+            ?"window.__boothPortal.recoverGenerated("+q(ticket())+"),":"";
+        eval("(window.__boothPortal.ensureArmed("+q(ticket())+"),"+recovery+"window.__boothPortal.read("+offset+"))",value->{
             if(stage!=waitingStage)return;
             manualReady=assisted&&"awaiting-download".equals(value.optString("reason"));
+            if("awaiting-download".equals(value.optString("reason"))){
+                captureCandidates=Math.max(captureCandidates,value.optInt("candidates",0));
+                exportAttempts=Math.max(exportAttempts,value.optInt("attempts",0));
+                // A single retry only if the first click produced no observable file.
+                // Never retry Inventory, which was verified working in the preceding device test.
+                if(!assisted&&exportGroup()>0&&!retryAttempted&&!nativeDownloadSeen&&captureCandidates==0&&
+                    exportAttempts==1&&exportClickedAt>0&&SystemClock.elapsedRealtime()-exportClickedAt>=8000){
+                    retryAttempted=true;
+                    eval("window.__boothPortal.retryExport("+q(ticket())+")",retried->{
+                        if(stage==waitingStage){exportAttempts=Math.max(exportAttempts,retried.optInt("attempts",0));schedule();}
+                    });return;
+                }
+            }
             if("error".equals(value.optString("state"))){
                 String reason=value.optString("reason"),detail;
                 switch(reason){
@@ -383,6 +418,7 @@ final class PortalConnector {
         if(!PortalCsv.headerMatches(csv,group)){fail(exportName()+" export did not contain the expected Ricochet CSV columns.");return;}
         if(group==0)inventory=csv;else if(group==1)pending=csv;else if(group==2)history=csv;else {fail("Unexpected export.");return;}
         chunks=null;offset=0;downloadFailure=null;downloadInProgress=false;manualReady=false;
+        exportAttempts=0;captureCandidates=0;exportClickedAt=0;reportOpenedAt=0;retryAttempted=false;nativeDownloadSeen=false;
         stage=(group+1)*3+2;
         if(assisted&&stage<11)stage=PortalSteps.waitStage(group+1);
         loadingStatus="preparing next report";

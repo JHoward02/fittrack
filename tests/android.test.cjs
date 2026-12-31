@@ -9,10 +9,11 @@ function portal({ambiguous=false,action=null,formAction=null,blobType='text/csv'
  const user=mockElement(),pass=mockElement(),login=mockElement('Sign in'),inv=mockElement('Inventory'),more=mockElement('More'),exp=mockElement('Export'),payout=mockElement('Payout'),history=mockElement('Payout History');
  if(action!==null){user.form=pass.form=login.form={action};}
  if(formAction!==null)login.getAttribute=k=>k==='formaction'?formAction:null;
- let buttons=[login],capturer;
+ let buttons=[login],capturer,busy=false;
  const mockDocument={
   querySelectorAll(selector){
    if(selector==='label')return [];
+   if(selector==='[aria-busy="true"],[role="progressbar"]')return busy?[mockElement('Loading')]:[];
    if(selector==='input[autocomplete="username"]')return [user];
    if(selector==='input[type="password"]')return [pass];
    if(selector.startsWith('button,a,'))return buttons;
@@ -32,10 +33,10 @@ function portal({ambiguous=false,action=null,formAction=null,blobType='text/csv'
   hasAttribute(n){return n==='download';}
   click(){clicks++;}
  }
- const ctx=vm.createContext({window,document:mockDocument,getComputedStyle:()=>({display:'block',visibility:'visible'}),HTMLInputElement:Input,HTMLAnchorElement:Anchor,Event:function(){},URL:PortalURL,Blob,TextDecoder,Uint8Array,location:{origin:'https://examplemall.ricoconsign.com'},fetch:async url=>{fetchCalls++;if(fetchFails||url.includes('/generated-')&&!objects.has(url))throw Error('expired');return {ok:true,blob:async()=>objects.get(url)||blob};}});
+ const ctx=vm.createContext({window,document:mockDocument,getComputedStyle:()=>({display:'block',visibility:'visible'}),HTMLInputElement:Input,HTMLAnchorElement:Anchor,Event:function(){},URL:PortalURL,Blob,TextDecoder,TextEncoder,Uint8Array,atob,location:{origin:'https://examplemall.ricoconsign.com'},fetch:async url=>{fetchCalls++;if(fetchFails||url.includes('/generated-')&&!objects.has(url))throw Error('expired');return {ok:true,blob:async()=>objects.get(url)||blob};}});
  vm.runInContext(asset('portal.js'),ctx);
  return {api:window.__boothPortal,user,pass,login,inv,more,exp,payout,history,window,objects,fetchCalls:()=>fetchCalls,clicks:()=>clicks,
-  create:value=>PortalURL.createObjectURL(value),revoke:url=>PortalURL.revokeObjectURL(url),
+  setBusy:v=>{busy=v;},create:value=>PortalURL.createObjectURL(value),revoke:url=>PortalURL.revokeObjectURL(url),
   detachedClick:url=>new Anchor(url).click(),
   trigger:()=>capturer({target:{closest:()=>({href:'blob:https://examplemall.ricoconsign.com/id',download:'inventory.csv'})}})};
 }
@@ -146,4 +147,40 @@ test('Assisted capture can be armed without clicking Export, and missing control
  assert.equal(p.api.clickExport('report-0').reason,'control-not-found');
  p.api.ensureArmed('report-0');assert.equal(p.exp.clicked,0);
  p.trigger();await settle();assert.equal(p.api.read(0).state,'part');
+});
+
+test('Payout inline CSV download is decoded from percent-escaped or base64 data anchors without fetching',async()=>{
+ const fixture=fs.readFileSync(path.join(__dirname,'../fixtures/pending.csv'),'utf8');
+ for(const url of ['data:text/csv;charset=utf-8,'+encodeURIComponent(fixture),
+  'data:application/vnd.ms-excel;base64,'+Buffer.from(fixture).toString('base64'),
+  'data:text/csv;base64,'+Buffer.concat([Buffer.from([255,254]),Buffer.from(fixture,'utf16le')]).toString('base64')]){
+  const p=portal({fetchFails:true});p.api.arm('report-1');
+  p.detachedClick(url);await settle();
+  const result=p.api.read(0);assert.equal(result.state,'part');assert.equal(result.chunk,fixture);assert.equal(p.fetchCalls(),0);
+ }
+ const p=portal();p.api.arm('report-1');p.detachedClick('data:text/html,<html>not CSV</html>');
+ assert.equal(p.api.read(0).state,'wait');p.detachedClick('data:text/csv,%ZZ');await settle();assert.equal(p.api.read(0).reason,'encoding');
+});
+test('Payout export waits for report loading and allows only a single bounded retry when no capture appeared',()=>{
+ const p=portal();p.api.login('dummy','secret');p.setBusy(true);
+ assert.equal(p.api.clickExport('report-1').reason,'report-loading');assert.equal(p.exp.clicked,0);
+ p.setBusy(false);assert.equal(p.api.clickExport('report-1').attempts,1);assert.equal(p.exp.clicked,1);
+ assert.equal(p.api.retryExport('report-1').attempts,2);assert.equal(p.exp.clicked,2);
+ assert.equal(p.api.retryExport('report-1').reason,'retry-not-needed');assert.equal(p.exp.clicked,2);
+});
+test('A generated report can be recovered when the browser sends no download event; wrong report is not selected',async()=>{
+ const pending=fs.readFileSync(path.join(__dirname,'../fixtures/pending.csv'),'utf8');
+ const inventory=fs.readFileSync(path.join(__dirname,'../fixtures/inventory.csv'),'utf8');
+ const p=portal();p.api.login('dummy','secret');p.api.clickExport('report-1');
+ p.create(new Blob([inventory]));p.api.recoverGenerated('report-1');await settle();
+ assert.equal(p.api.read(0).state,'wait');
+ p.create(new Blob([pending]));p.api.recoverGenerated('report-1');await settle();await settle();
+ assert.equal(p.api.read(0).chunk,pending);
+});
+test('Generated fallback fails closed with multiple matching candidates or an unarmed export',async()=>{
+ const pending=fs.readFileSync(path.join(__dirname,'../fixtures/pending.csv'),'utf8');
+ const p=portal();p.api.login('dummy','secret');p.api.arm('report-1');
+ p.create(new Blob([pending]));p.api.recoverGenerated('report-1');await settle();assert.equal(p.api.read(0).state,'wait');
+ p.api.clickExport('report-1');p.create(new Blob([pending]));p.create(new Blob([pending]));p.api.recoverGenerated('report-1');await settle();
+ assert.equal(p.api.read(0).state,'wait');assert.equal(p.api.retryExport('report-1').reason,'retry-not-needed');
 });

@@ -1,6 +1,8 @@
 package com.boothledger.app;
 
 import java.nio.ByteBuffer;
+import java.io.ByteArrayOutputStream;
+import java.util.Base64;
 import java.nio.charset.Charset;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
@@ -27,6 +29,39 @@ final class PortalCsv {
             .decode(ByteBuffer.wrap(bytes,offset,bytes.length-offset)).toString();
         if(value.indexOf(0)>=0)throw new Exception("Unsupported text encoding");
         return value;
+    }
+    /** Decode an inline CSV download delivered by the selected WebView, without fetching or navigating. */
+    static String decodeDataUrl(String url) throws Exception {
+        int max=20*1024*1024;
+        if(url==null||url.length()>3*max+1024||!url.startsWith("data:"))throw new Exception("Invalid inline export");
+        int comma=url.indexOf(',');
+        if(comma<0||comma>1024)throw new Exception("Invalid inline export metadata");
+        String metadata=url.substring(5,comma).toLowerCase(Locale.ROOT);
+        String mime=metadata.split(";",2)[0];
+        if(!java.util.Arrays.asList("","text/csv","application/csv","text/plain","application/octet-stream","application/vnd.ms-excel").contains(mime))
+            throw new Exception("Unsupported inline export type");
+        boolean base64=metadata.endsWith(";base64");
+        int limit=base64?((max+2)/3)*4:max;
+        ByteArrayOutputStream out=new ByteArrayOutputStream();
+        for(int i=comma+1;i<url.length();i++){
+            char c=url.charAt(i);
+            if(c=='%'){
+                if(i+2>=url.length())throw new Exception("Invalid inline escape");
+                int hi=Character.digit(url.charAt(++i),16),lo=Character.digit(url.charAt(++i),16);
+                if(hi<0||lo<0)throw new Exception("Invalid inline escape");
+                out.write(hi*16+lo);
+            }else if(c<128)out.write(c);
+            else {
+                int cp=url.codePointAt(i);
+                byte[] bytes=new String(Character.toChars(cp)).getBytes(StandardCharsets.UTF_8);
+                out.write(bytes); if(cp>65535)i++;
+            }
+            if(out.size()>limit)throw new Exception("Inline export too large");
+        }
+        byte[] bytes=out.toByteArray();
+        if(base64)bytes=Base64.getDecoder().decode(bytes);
+        if(bytes.length==0||bytes.length>max)throw new Exception("Inline export size");
+        return decode(bytes);
     }
     static boolean headerMatches(String text,int group) {
         if(text==null||text.isEmpty()||group<0||group>=REQUIRED.length)return false;
